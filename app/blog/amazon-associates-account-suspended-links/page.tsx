@@ -1,11 +1,11 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowRight, ArrowLeft, AlertTriangle, CheckCircle2, Clock } from 'lucide-react';
+import { DEFAULT_OG_IMAGE } from '@/lib/seo';
 
 export const metadata: Metadata = {
-    title: 'Amazon Associates Account Suspended: What Happens to Your Affiliate Links?',
-    description:
-        'When Amazon suspends your Associates account, your affiliate links keep working — but you stop earning. Here\'s exactly what happens and how to protect yourself.',
+    title: 'Amazon Associates Suspended: What Happens to Your Links',
+    description: 'When Amazon suspends your Associates account, your links keep working but you stop earning. What happens next and how to protect yourself.',
     keywords: [
         'amazon associates account suspended what happens to links',
         'amazon affiliate account closed links still working',
@@ -17,6 +17,7 @@ export const metadata: Metadata = {
         canonical: 'https://www.affiliatelinkmonitoring.com/blog/amazon-associates-account-suspended-links',
     },
     openGraph: {
+        images: [DEFAULT_OG_IMAGE],
         title: 'Amazon Associates Account Suspended: What Happens to Your Affiliate Links?',
         description: 'When Amazon suspends your Associates account, your affiliate links keep working — but you stop earning.',
         type: 'article',
@@ -35,10 +36,9 @@ const articleSchema = {
     datePublished: '2026-03-09',
     dateModified: '2026-03-09',
     author: {
-        '@type': 'Person',
-        name: 'Alex Miller',
-        url: `${BASE_URL}/about/alex`,
-        sameAs: 'https://www.linkedin.com/in/alex-miller-affiliatemarketing',
+        '@type': 'Organization',
+        name: 'Affiliate Link Monitoring Team',
+        url: 'https://www.affiliatelinkmonitoring.com/about',
     },
     publisher: {
         '@type': 'Organization',
@@ -298,7 +298,7 @@ export default function AmazonAssociatesSuspendedPage() {
                                 <ol className="space-y-3 text-sm text-slate-300">
                                     <li className="flex gap-3"><span className="text-violet-400 font-bold">1.</span> Add your most important affiliate links to Affiliate Link Monitor</li>
                                     <li className="flex gap-3"><span className="text-violet-400 font-bold">2.</span> Set scan frequency to hourly (Pro plan) or daily (Free plan)</li>
-                                    <li className="flex gap-3"><span className="text-violet-400 font-bold">3.</span> Connect your email so alerts arrive within 60 seconds of a change</li>
+                                    <li className="flex gap-3"><span className="text-violet-400 font-bold">3.</span> Connect your email so alerts arrive as soon as a scan detects a change</li>
                                     <li className="flex gap-3"><span className="text-violet-400 font-bold">4.</span> When something changes — a redirect, a status code anomaly — investigate your Associates dashboard first</li>
                                 </ol>
                                 <p className="text-sm text-slate-400 mt-4">When your earnings suddenly drop and you check your dashboard the same day, you lose one day of commissions. When you don&apos;t notice for six weeks, you lose six weeks.</p>
@@ -365,7 +365,7 @@ export default function AmazonAssociatesSuspendedPage() {
 
                         {/* Author */}
                         <p className="mt-12 text-sm text-slate-500 text-center">
-                            By <span className="text-slate-400">Alex Miller</span> — Affiliate marketing strategist focused on Amazon Associates and link health for niche content sites.
+                            By the <span className="text-slate-400">Affiliate Link Monitoring Team</span>.
                         </p>
                     </div>
                 </article>

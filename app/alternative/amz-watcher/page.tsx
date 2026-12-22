@@ -1,11 +1,11 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Check, X, ArrowRight, Shield, DollarSign, Zap, Globe } from 'lucide-react';
+import { DEFAULT_OG_IMAGE } from '@/lib/seo';
 
 export const metadata: Metadata = {
     title: 'AMZ Watcher Alternative — Free Amazon Link Monitoring',
-    description:
-        'Looking for a free AMZ Watcher alternative? Affiliate Link Monitor offers free broken Amazon link detection with out-of-stock alerts. No page credit system.',
+    description: 'A free AMZ Watcher alternative: broken Amazon link detection with out-of-stock alerts, hourly checks on Pro, and no page-credit system.',
     keywords: [
         'amz watcher alternative',
         'amz watcher free alternative',
@@ -18,6 +18,7 @@ export const metadata: Metadata = {
         canonical: 'https://www.affiliatelinkmonitoring.com/alternative/amz-watcher',
     },
     openGraph: {
+        images: [DEFAULT_OG_IMAGE],
         title: 'AMZ Watcher Alternative — Free Amazon Link Monitoring',
         description: 'Free affiliate link monitoring with out-of-stock detection. No complex credit system.',
         url: 'https://www.affiliatelinkmonitoring.com/alternative/amz-watcher',

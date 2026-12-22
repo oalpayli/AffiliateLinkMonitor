@@ -1,13 +1,13 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowRight, ArrowLeft, AlertTriangle, CheckCircle2, Clock } from 'lucide-react';
+import { DEFAULT_OG_IMAGE } from '@/lib/seo';
 
 const BASE_URL = 'https://www.affiliatelinkmonitoring.com';
 
 export const metadata: Metadata = {
-    title: 'Amazon ASIN Değişince Affiliate Linkinize Ne Olur? (Ve Neden Bunu Kimse Fark Etmiyor)',
-    description:
-        'When Amazon changes the product at your affiliate link\'s ASIN, your link still "works" — but you lose commissions and mislead readers. Here\'s how to detect and fix it.',
+    title: 'What Happens When an Amazon ASIN Changes on Your Link',
+    description: 'When Amazon swaps the product behind your ASIN, the link still works but commissions drop and readers get misled. How to detect and fix it.',
     keywords: [
         'amazon asin changed affiliate link',
         'amazon product replaced affiliate link still works',
@@ -17,7 +17,8 @@ export const metadata: Metadata = {
         canonical: `${BASE_URL}/blog/amazon-asin-change-affiliate-link-impact`,
     },
     openGraph: {
-        title: 'Amazon ASIN Değişince Affiliate Linkinize Ne Olur? (Ve Neden Bunu Kimse Fark Etmiyor)',
+        images: [DEFAULT_OG_IMAGE],
+        title: 'What Happens to Your Affiliate Link When an Amazon ASIN Changes (and Why Nobody Notices)',
         description: 'When Amazon changes the product at your affiliate link\'s ASIN, your link still "works" — but you lose commissions.',
         type: 'article',
         url: `${BASE_URL}/blog/amazon-asin-change-affiliate-link-impact`,
@@ -28,15 +29,14 @@ export const metadata: Metadata = {
 const articleSchema = {
     '@context': 'https://schema.org',
     '@type': 'BlogPosting',
-    headline: 'Amazon ASIN Değişince Affiliate Linkinize Ne Olur? (Ve Neden Bunu Kimse Fark Etmiyor)',
+    headline: 'What Happens to Your Affiliate Link When an Amazon ASIN Changes (and Why Nobody Notices)',
     description: 'When Amazon changes the product at your affiliate link\'s ASIN, your link still "works" — but you lose commissions and mislead readers. Here\'s how to detect and fix it.',
     datePublished: '2026-03-16',
     dateModified: '2026-03-16',
     author: {
-        '@type': 'Person',
-        name: 'Alex Miller',
-        url: `${BASE_URL}/about/alex`,
-        sameAs: 'https://www.linkedin.com/in/alex-miller-affiliatemarketing',
+        '@type': 'Organization',
+        name: 'Affiliate Link Monitoring Team',
+        url: 'https://www.affiliatelinkmonitoring.com/about',
     },
     publisher: {
         '@type': 'Organization',
@@ -79,10 +79,10 @@ export default function AmazonAsinChangePage() {
                                 <span>•</span>
                                 <span>March 16, 2026</span>
                                 <span>•</span>
-                                <span className="px-2.5 py-0.5 bg-violet-500/10 border border-violet-500/20 text-violet-400 text-xs rounded-full">Amazon Associates Koruması</span>
+                                <span className="px-2.5 py-0.5 bg-violet-500/10 border border-violet-500/20 text-violet-400 text-xs rounded-full">Amazon Associates</span>
                             </div>
                             <h1 className="text-3xl md:text-5xl font-bold leading-tight mb-6">
-                                Amazon ASIN Değişince Affiliate Linkinize Ne Olur? (Ve Neden Bunu Kimse Fark Etmiyor)
+                                What Happens to Your Affiliate Link When an Amazon ASIN Changes (and Why Nobody Notices)
                             </h1>
                             <p className="text-xl text-slate-400 leading-relaxed">
                                 Your affiliate link still works. The page loads. Amazon shows a product. But it&apos;s not the product you wrote about.
@@ -263,7 +263,7 @@ export default function AmazonAsinChangePage() {
                                 <ol className="space-y-3 text-sm text-slate-300">
                                     <li className="flex gap-3"><span className="text-violet-400 font-bold">1.</span> We record the baseline state of the URL</li>
                                     <li className="flex gap-3"><span className="text-violet-400 font-bold">2.</span> We scan your links hourly (Pro) or daily (Free)</li>
-                                    <li className="flex gap-3"><span className="text-violet-400 font-bold">3.</span> When we detect a significant change — including product availability shifts and redirect changes — we send you an email alert within 60 seconds</li>
+                                    <li className="flex gap-3"><span className="text-violet-400 font-bold">3.</span> When we detect a significant change — including product availability shifts and redirect changes — we send you an email alert</li>
                                 </ol>
                                 <p className="text-sm text-slate-400 mt-4">
                                     The practical result: instead of discovering three months later that your top-performing post points to the wrong product, you get an alert within 24 hours of the change.
@@ -324,7 +324,7 @@ export default function AmazonAsinChangePage() {
 
                         {/* Author */}
                         <p className="mt-12 text-sm text-slate-500 text-center">
-                            By <span className="text-slate-400">Alex Miller</span> — Affiliate marketing strategist focused on Amazon Associates and link health for niche content sites.
+                            By the <span className="text-slate-400">Affiliate Link Monitoring Team</span>.
                         </p>
                     </div>
                 </article>

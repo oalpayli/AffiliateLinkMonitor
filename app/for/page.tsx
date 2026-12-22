@@ -1,13 +1,15 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowRight, Shield } from 'lucide-react';
+import { DEFAULT_OG_IMAGE } from '@/lib/seo';
 
 export const metadata: Metadata = {
-    title: 'Affiliate Link Monitor — Built For Every Type of Affiliate Creator',
-    description: 'Affiliate Link Monitor works for bloggers, Amazon Associates, Pinterest creators, Instagram influencers, YouTube creators, TikTok creators, niche site operators, and affiliate agencies.',
+    title: 'Affiliate Link Monitoring for Every Kind of Creator',
+    description: 'Affiliate Link Monitor works for bloggers, Amazon Associates, Pinterest, Instagram, YouTube and TikTok creators, niche sites and agencies.',
     keywords: ['affiliate link monitor for bloggers', 'affiliate link monitor creators', 'affiliate link monitoring use cases'],
     alternates: { canonical: 'https://www.affiliatelinkmonitoring.com/for' },
     openGraph: {
+        images: [DEFAULT_OG_IMAGE],
         title: 'Affiliate Link Monitor — Built For Every Type of Affiliate Creator',
         description: 'Whether you run a blog, Pinterest board, YouTube channel, or niche site — we monitor your affiliate links 24/7.',
         url: 'https://www.affiliatelinkmonitoring.com/for',
@@ -33,7 +35,7 @@ const audiences = [
     {
         slug: 'amazon-associates',
         name: 'Amazon Associates',
-        description: 'Detect out-of-stock products, ASIN changes, and 404 errors before they silently drain your Amazon commission income.',
+        description: 'Detect out-of-stock products, removed listings and 404 errors before they silently drain your Amazon commission income.',
         badge: null,
     },
     {

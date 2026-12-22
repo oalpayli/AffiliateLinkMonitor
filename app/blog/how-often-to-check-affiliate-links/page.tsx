@@ -1,13 +1,13 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowLeft, ArrowRight, CheckCircle2, Clock, Activity } from 'lucide-react';
+import { DEFAULT_OG_IMAGE } from '@/lib/seo';
 
 const BASE_URL = 'https://www.affiliatelinkmonitoring.com';
 
 export const metadata: Metadata = {
-    title: 'How Often Should You Check Your Affiliate Links? (2026 Guide)',
-    description:
-        'Find out the optimal frequency for checking your affiliate links based on your traffic level. Daily, hourly, or weekly — here\'s the data-backed answer for affiliate marketers.',
+    title: 'How Often Should You Check Affiliate Links? (2026)',
+    description: 'The right affiliate link check frequency for your traffic level — hourly, daily or weekly — and when each one pays off for affiliate marketers.',
     keywords: [
         'how often check affiliate links',
         'affiliate link monitoring frequency',
@@ -20,6 +20,7 @@ export const metadata: Metadata = {
         canonical: `${BASE_URL}/blog/how-often-to-check-affiliate-links`,
     },
     openGraph: {
+        images: [DEFAULT_OG_IMAGE],
         title: 'How Often Should You Check Your Affiliate Links? (2026 Guide)',
         description: 'The optimal affiliate link check frequency for every traffic level — backed by monitoring data.',
         type: 'article',
@@ -36,10 +37,9 @@ const articleSchema = {
     datePublished: '2026-03-05',
     dateModified: '2026-03-05',
     author: {
-        '@type': 'Person',
-        name: 'Alex Miller',
-        url: `${BASE_URL}/about/alex`,
-        sameAs: 'https://www.linkedin.com/in/alex-miller-affiliatemarketing',
+        '@type': 'Organization',
+        name: 'Affiliate Link Monitoring Team',
+        url: 'https://www.affiliatelinkmonitoring.com/about',
     },
     publisher: {
         '@type': 'Organization',
@@ -81,7 +81,7 @@ export default function HowOftenCheckAffiliate() {
                                 <span>•</span>
                                 <span>March 5, 2026</span>
                                 <span>•</span>
-                                <Link href="/about/alex" className="text-violet-400 hover:text-violet-300 transition-colors">By Alex Miller</Link>
+                                <Link href="/about" className="text-violet-400 hover:text-violet-300 transition-colors">By the Affiliate Link Monitoring Team</Link>
                             </div>
                             <h1 className="text-3xl md:text-5xl font-bold leading-tight mb-6">
                                 How Often Should You Check Your Affiliate Links?
@@ -188,7 +188,7 @@ export default function HowOftenCheckAffiliate() {
                                     <h3 className="font-bold text-emerald-300 mb-3">Automated Monitoring</h3>
                                     <ul className="space-y-2 text-sm text-slate-400">
                                         <li>✅ Runs hourly or daily — always</li>
-                                        <li>✅ Email alert within 60 seconds</li>
+                                        <li>✅ Email alert as soon as a scan finds a problem</li>
                                         <li>✅ Detects out-of-stock Amazon products</li>
                                         <li>✅ Works while you sleep or travel</li>
                                         <li>✅ Scales to thousands of links</li>

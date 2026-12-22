@@ -130,7 +130,7 @@ export default function MonitorPlatformPage({ config }: { config: MonitorPlatfor
                             {[
                                 { icon: <ArrowRight className="h-6 w-6 text-violet-400" />, step: '1', title: 'Add your links', desc: 'Paste your affiliate URLs or bulk import from a CSV. Takes 30 seconds.' },
                                 { icon: <Clock className="h-6 w-6 text-violet-400" />, step: '2', title: 'We watch 24/7', desc: 'Our system checks every link on your chosen schedule — hourly, daily, or weekly.' },
-                                { icon: <Bell className="h-6 w-6 text-violet-400" />, step: '3', title: 'Instant email alert', desc: 'The moment a link breaks, we email you within 60 seconds so you can fix it fast.' },
+                                { icon: <Bell className="h-6 w-6 text-violet-400" />, step: '3', title: 'Instant email alert', desc: 'When a scan finds a broken link, we email you right away so you can fix it fast.' },
                             ].map((item, i) => (
                                 <div key={i} className="text-center">
                                     <div className="w-14 h-14 rounded-2xl bg-violet-500/10 border border-violet-500/20 flex items-center justify-center mx-auto mb-4 text-2xl font-bold text-violet-400">

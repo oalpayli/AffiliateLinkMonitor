@@ -1,13 +1,15 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowRight, Shield } from 'lucide-react';
+import { DEFAULT_OG_IMAGE } from '@/lib/seo';
 
 export const metadata: Metadata = {
-    title: 'Affiliate Link Monitor by Platform — Amazon, Pinterest & Linktree',
-    description: 'Automated 24/7 affiliate link monitoring for Amazon, Pinterest, and Linktree. Get instant email alerts when links break, products go out of stock, or tracking fails. Free plan available.',
+    title: 'Affiliate Link Monitoring by Platform',
+    description: 'Automated affiliate link monitoring for Amazon, Pinterest and Linktree. Get an email when links break or products go out of stock. Free plan.',
     keywords: ['affiliate link monitor by platform', 'amazon affiliate link monitor', 'pinterest link monitor', 'linktree link monitor'],
     alternates: { canonical: 'https://www.affiliatelinkmonitoring.com/monitor' },
     openGraph: {
+        images: [DEFAULT_OG_IMAGE],
         title: 'Affiliate Link Monitor by Platform',
         description: 'Automated broken link detection for Amazon, Pinterest, and Linktree.',
         url: 'https://www.affiliatelinkmonitoring.com/monitor',
@@ -27,7 +29,7 @@ const platforms = [
     {
         name: 'Amazon',
         slug: 'amazon-affiliate-links',
-        description: 'Detect out-of-stock products, ASIN changes, and 404 errors. The #1 cause of silent commission loss for affiliates.',
+        description: 'Detect out-of-stock products, removed listings and 404 errors. The #1 cause of silent commission loss for affiliates.',
         badge: 'Most Popular',
         badgeColor: 'bg-orange-500/10 border-orange-500/20 text-orange-400',
     },
@@ -68,7 +70,7 @@ export default function MonitorHubPage() {
                             <span className="text-transparent bg-clip-text bg-gradient-to-r from-violet-400 to-indigo-400">by Platform</span>
                         </h1>
                         <p className="text-lg text-slate-400 max-w-2xl mx-auto mb-8">
-                            Whether you earn from Amazon, ShareASale, Pinterest, or any other network — we watch every link 24/7 and email you within 60 seconds when something breaks.
+                            Whether you earn from Amazon, ShareASale, Pinterest, or any other network — we check every link as often as every hour and email you as soon as something breaks.
                         </p>
                         <Link
                             href="/dashboard"

@@ -1,13 +1,13 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowRight, ArrowLeft, AlertTriangle, CheckCircle2, Clock } from 'lucide-react';
+import { DEFAULT_OG_IMAGE } from '@/lib/seo';
 
 const BASE_URL = 'https://www.affiliatelinkmonitoring.com';
 
 export const metadata: Metadata = {
-    title: 'Why Your Affiliate Links Break After Prime Day and Black Friday (And How to Fix It)',
-    description:
-        'After every major Amazon sale event, hundreds of affiliate links silently go dead. Here\'s why it happens and how to protect your commissions before and after sale season.',
+    title: 'Why Affiliate Links Break After Prime Day & Black Friday',
+    description: 'After every big Amazon sale, many affiliate links quietly die. Why it happens and how to protect your commissions before and after sale season.',
     keywords: [
         'amazon links broken after prime day',
         'affiliate links broken black friday',
@@ -17,6 +17,7 @@ export const metadata: Metadata = {
         canonical: `${BASE_URL}/blog/seasonal-affiliate-link-rot-prime-day-black-friday`,
     },
     openGraph: {
+        images: [DEFAULT_OG_IMAGE],
         title: 'Why Your Affiliate Links Break After Prime Day and Black Friday (And How to Fix It)',
         description: 'After every major Amazon sale event, hundreds of affiliate links silently go dead.',
         type: 'article',
@@ -33,10 +34,9 @@ const articleSchema = {
     datePublished: '2026-03-23',
     dateModified: '2026-03-23',
     author: {
-        '@type': 'Person',
-        name: 'Alex Miller',
-        url: `${BASE_URL}/about/alex`,
-        sameAs: 'https://www.linkedin.com/in/alex-miller-affiliatemarketing',
+        '@type': 'Organization',
+        name: 'Affiliate Link Monitoring Team',
+        url: 'https://www.affiliatelinkmonitoring.com/about',
     },
     publisher: {
         '@type': 'Organization',
@@ -79,7 +79,7 @@ export default function SeasonalLinkRotPage() {
                                 <span>•</span>
                                 <span>March 23, 2026</span>
                                 <span>•</span>
-                                <span className="px-2.5 py-0.5 bg-violet-500/10 border border-violet-500/20 text-violet-400 text-xs rounded-full">Amazon Koruması & Gelir</span>
+                                <span className="px-2.5 py-0.5 bg-violet-500/10 border border-violet-500/20 text-violet-400 text-xs rounded-full">Amazon & Revenue</span>
                             </div>
                             <h1 className="text-3xl md:text-5xl font-bold leading-tight mb-6">
                                 Why Your Affiliate Links Break After Prime Day and Black Friday (And How to Fix It)
@@ -309,7 +309,7 @@ export default function SeasonalLinkRotPage() {
 
                         {/* Author */}
                         <p className="mt-12 text-sm text-slate-500 text-center">
-                            By <span className="text-slate-400">Alex Miller</span> — Affiliate marketing strategist focused on Amazon Associates and link health for niche content sites.
+                            By the <span className="text-slate-400">Affiliate Link Monitoring Team</span>.
                         </p>
                     </div>
                 </article>

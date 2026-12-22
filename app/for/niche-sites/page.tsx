@@ -1,12 +1,14 @@
 import type { Metadata } from 'next';
 import AudiencePage from '@/components/AudiencePage';
+import { DEFAULT_OG_IMAGE } from '@/lib/seo';
 
 export const metadata: Metadata = {
-    title: 'Affiliate Link Monitor for Niche Sites — Automated Link Health Monitoring',
-    description: 'Monitor hundreds of affiliate links across your niche site automatically. Bulk import, hourly scans, and instant alerts. Protect your passive income 24/7. Free plan available.',
+    title: 'Affiliate Link Monitoring for Niche Sites',
+    description: 'Monitor every affiliate link across your niche sites with bulk import, hourly scans and email alerts. Protect your passive income. Free plan.',
     keywords: ['affiliate link monitor niche sites', 'niche site affiliate link checker', 'niche site broken link monitoring', 'bulk affiliate link monitor niche'],
     alternates: { canonical: 'https://www.affiliatelinkmonitoring.com/for/niche-sites' },
     openGraph: {
+        images: [DEFAULT_OG_IMAGE],
         title: 'Affiliate Link Monitor for Niche Sites',
         description: 'Monitor hundreds of affiliate links across your niche site automatically. Bulk import and instant alerts.',
         url: 'https://www.affiliatelinkmonitoring.com/for/niche-sites',
@@ -29,9 +31,9 @@ const config = {
         'Monitor Amazon, ShareASale, CJ, and any affiliate network',
         'Detect out-of-stock products (not just 404 errors)',
         'Hourly scans for high-traffic money pages (Pro)',
-        'Email alerts within 60 seconds of any failure',
+        'Email alert as soon as a scan finds a problem',
         'Full dashboard showing link health across all your content',
-        'ASIN change detection for Amazon product links',
+        'Removed-product detection for Amazon links',
         'Redirect chain monitoring — detect extra hops that lose conversions',
         'Platform-agnostic — works with any CMS or tech stack',
         'Free plan: 10 monitors. Pro: 60 monitors at $12/month',

@@ -1,11 +1,11 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Check, X, ArrowRight, Shield, DollarSign, Zap, Monitor } from 'lucide-react';
+import { DEFAULT_OG_IMAGE } from '@/lib/seo';
 
 export const metadata: Metadata = {
-    title: 'Lasso Alternative — Free Affiliate Link Monitoring Without WordPress',
-    description:
-        'Looking for a Lasso alternative? Affiliate Link Monitor offers free broken link detection without requiring WordPress. Works with any website, blog, or platform.',
+    title: 'Lasso Alternative — Link Monitoring Without WordPress',
+    description: 'A Lasso alternative for link monitoring that works on any site, Linktree or Pinterest — no WordPress plugin needed. Free plan available.',
     keywords: [
         'lasso alternative',
         'lasso wordpress plugin alternative',
@@ -18,6 +18,7 @@ export const metadata: Metadata = {
         canonical: 'https://www.affiliatelinkmonitoring.com/alternative/lasso',
     },
     openGraph: {
+        images: [DEFAULT_OG_IMAGE],
         title: 'Lasso Alternative — Free Affiliate Link Monitoring Without WordPress',
         description: 'Free link monitoring that works with any platform. No WordPress required.',
         url: 'https://www.affiliatelinkmonitoring.com/alternative/lasso',

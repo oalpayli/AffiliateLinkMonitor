@@ -1,12 +1,14 @@
 import type { Metadata } from 'next';
 import AudiencePage from '@/components/AudiencePage';
+import { DEFAULT_OG_IMAGE } from '@/lib/seo';
 
 export const metadata: Metadata = {
-    title: 'Affiliate Link Monitor for Pinterest Creators — Protect Your Pin Traffic',
-    description: 'Monitor your Pinterest affiliate links automatically. Get alerts when products go out of stock, pin destinations 404, or tracking links expire. Free plan available.',
+    title: 'Affiliate Link Monitoring for Pinterest Creators',
+    description: 'Monitor your Pinterest affiliate links automatically. Get an email when products sell out or pin destinations return a 404.',
     keywords: ['affiliate link monitor pinterest', 'pinterest creator affiliate link checker', 'pinterest affiliate link monitoring', 'pinterest pin broken link alert'],
     alternates: { canonical: 'https://www.affiliatelinkmonitoring.com/for/pinterest-creators' },
     openGraph: {
+        images: [DEFAULT_OG_IMAGE],
         title: 'Affiliate Link Monitor for Pinterest Creators',
         description: 'Protect years of evergreen pin traffic. Get instant alerts when affiliate links break or products go out of stock.',
         url: 'https://www.affiliatelinkmonitoring.com/for/pinterest-creators',
@@ -30,7 +32,7 @@ const config = {
         'Alert when product pages are removed or restructured',
         'Track evergreen pins from months or years ago',
         'Hourly monitoring for high-traffic pins (Pro)',
-        'Email alert within 60 seconds of any link failure',
+        'Email alert as soon as a scan finds a problem',
         'Works with any affiliate program linked from Pinterest',
         'Free tool: scan any URL instantly without signup',
         'Free plan: 10 monitors, daily scans, no credit card',

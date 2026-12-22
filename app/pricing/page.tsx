@@ -1,17 +1,19 @@
 import type { Metadata } from 'next';
 import { checkSubscription } from '@/lib/subscription';
 import { SubscriptionButton } from '@/components/SubscriptionButton';
-import { Check, ShieldCheck, AlertTriangle, Star } from 'lucide-react';
+import { Check, ShieldCheck, AlertTriangle } from 'lucide-react';
+import { DEFAULT_OG_IMAGE } from '@/lib/seo';
 
 const BASE_URL = 'https://www.affiliatelinkmonitoring.com';
 
 export const metadata: Metadata = {
     title: 'Pricing — Free & Pro Plans',
-    description: 'Start free with 10 monitors. Upgrade to Pro for $12/month with hourly scans, bulk import, and priority support. No credit card required. 14-day money-back guarantee.',
+    description: 'Start free with 10 monitored pages. Pro is $12/month for 60 pages with hourly scans and bulk import. No credit card needed. 14-day refund.',
     alternates: {
         canonical: `${BASE_URL}/pricing`,
     },
     openGraph: {
+        images: [DEFAULT_OG_IMAGE],
         title: 'Pricing — Free & Pro Plans',
         description: 'Start free with 10 monitors. Upgrade to Pro for $12/month. No credit card required.',
         url: `${BASE_URL}/pricing`,
@@ -72,20 +74,11 @@ export default async function PricingPage() {
                     </p>
                 </div>
 
-                {/* Social Proof */}
-                <div className="flex flex-col items-center gap-3 mb-16">
-                    <div className="flex items-center gap-1">
-                        {[...Array(5)].map((_, i) => (
-                            <Star key={i} className="h-4 w-4 fill-yellow-400 text-yellow-400" />
-                        ))}
-                    </div>
-                    <p className="text-sm text-slate-400 max-w-md text-center">
-                        <span className="text-white font-medium">&ldquo;Found 14 broken Amazon links in my first scan. This tool pays for itself.&rdquo;</span>
-                        <br />
-                        — Sarah M., Amazon Associates Publisher
-                    </p>
-                    <p className="text-xs text-slate-500">Trusted by 1,200+ affiliate marketers</p>
-                </div>
+                {/* What a monitor is */}
+                <p className="text-center text-sm text-slate-400 max-w-2xl mx-auto mb-16">
+                    <strong className="text-white">1 monitor = 1 page</strong> — a blog post, Linktree, Pinterest board or YouTube video.
+                    Every link on that page is checked, with no per-link limit.
+                </p>
 
                 {/* Pricing Cards */}
                 <div className="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
@@ -103,7 +96,7 @@ export default async function PricingPage() {
                         <ul className="space-y-3 mb-8">
                             <li className="flex items-center gap-3 text-sm">
                                 <Check className="h-5 w-5 text-violet-400 flex-shrink-0" />
-                                <span>10 monitors</span>
+                                <span>10 monitors (pages)</span>
                             </li>
                             <li className="flex items-center gap-3 text-sm">
                                 <Check className="h-5 w-5 text-violet-400 flex-shrink-0" />
@@ -153,7 +146,7 @@ export default async function PricingPage() {
                         <ul className="space-y-3 mb-8">
                             <li className="flex items-center gap-3 text-sm">
                                 <Check className="h-5 w-5 text-violet-400 flex-shrink-0" />
-                                <span>60 monitors</span>
+                                <span>60 monitors (pages)</span>
                             </li>
                             <li className="flex items-center gap-3 text-sm">
                                 <Check className="h-5 w-5 text-violet-400 flex-shrink-0" />
@@ -195,6 +188,10 @@ export default async function PricingPage() {
                     <h2 className="text-2xl md:text-3xl font-bold text-center mb-12">Frequently Asked Questions</h2>
                     <div className="space-y-4">
                         {[
+                            {
+                                q: 'What counts as a monitor?',
+                                a: 'One monitor is one page you want watched: a blog post, a Linktree, a Pinterest board, a YouTube video or a single affiliate link. Every link on that page is checked on each scan, and there is no limit on how many links a page can contain.',
+                            },
                             {
                                 q: 'How does the free plan work?',
                                 a: 'The free plan includes 10 monitors and 5 one-time scans per day with daily or weekly scan frequency. No credit card required — just sign up and start monitoring immediately.',
