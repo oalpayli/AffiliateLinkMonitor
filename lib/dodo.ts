@@ -6,9 +6,15 @@ if (!apiKey) {
     console.error('DODO_API_KEY is missing!');
 }
 
+// Live mode only on the real production deployment. Vercel Preview builds also run with
+// NODE_ENV=production, so they must be told apart via VERCEL_ENV (Preview/Development use test keys).
+const isLiveDeployment = process.env.VERCEL_ENV
+    ? process.env.VERCEL_ENV === 'production'
+    : process.env.NODE_ENV === 'production';
+
 export const dodo = new DodoPayments({
     bearerToken: apiKey!,
-    environment: process.env.NODE_ENV === 'production' ? 'live_mode' : 'test_mode',
+    environment: isLiveDeployment ? 'live_mode' : 'test_mode',
 });
 
 export function absoluteUrl(path: string) {
