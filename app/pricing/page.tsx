@@ -45,6 +45,7 @@ const pricingSchema = {
                 price: '12',
                 priceCurrency: 'USD',
                 unitCode: 'MON',
+                valueAddedTaxIncluded: true,
             },
             description: '60 monitors, hourly scans, bulk import, priority support. 14-day money-back guarantee.',
         },
@@ -139,6 +140,8 @@ export default async function PricingPage() {
                                 <span className="text-5xl font-bold">$12</span>
                                 <span className="text-slate-400">/month</span>
                             </div>
+                            {/* Dodo product is tax-inclusive: the customer pays exactly this amount */}
+                            <p className="text-xs text-slate-400">Taxes included. No extra charges at checkout.</p>
                             {/* Mental Accounting */}
                             <p className="text-xs text-violet-300 mt-2">Less than 1 lost commission. Pays for itself instantly.</p>
                         </div>
