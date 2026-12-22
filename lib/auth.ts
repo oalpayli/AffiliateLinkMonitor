@@ -1,6 +1,12 @@
+import { cache } from 'react'
 import { createClient } from '@/lib/supabase/server'
 
-export async function getCurrentUser() {
+/**
+ * The signed-in user, verified with Supabase Auth.
+ * Wrapped in React `cache` so pages and server components that call it several
+ * times during one render share a single network round trip.
+ */
+export const getCurrentUser = cache(async () => {
     const supabase = await createClient()
     const { data: { user }, error } = await supabase.auth.getUser()
 
@@ -9,7 +15,7 @@ export async function getCurrentUser() {
     }
 
     return user
-}
+})
 
 export async function requireAuth() {
     const user = await getCurrentUser()

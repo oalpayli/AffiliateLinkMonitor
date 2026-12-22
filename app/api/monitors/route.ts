@@ -45,7 +45,7 @@ export async function POST(request: Request) {
         }
 
         // Check subscription/limits (consolidated - single check)
-        const isPro = await checkSubscription();
+        const isPro = await checkSubscription(user);
         const limit = isPro ? MAX_PRO_MONITORS : MAX_FREE_MONITORS;
         const currentCount = await prisma.monitor.count({
             where: { userId }
@@ -258,7 +258,7 @@ export async function GET() {
                     }
                 }
             }),
-            checkSubscription()
+            checkSubscription(user)
         ]);
 
         const limit = isPro ? MAX_PRO_MONITORS : MAX_FREE_MONITORS;
