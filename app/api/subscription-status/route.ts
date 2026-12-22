@@ -8,8 +8,8 @@ import { checkSubscription } from '@/lib/subscription';
  */
 export async function GET() {
     try {
-        await requireAuth();
-        const isPro = await checkSubscription();
+        const user = await requireAuth();
+        const isPro = await checkSubscription(user);
 
         return NextResponse.json({ isPro });
         // eslint-disable-next-line @typescript-eslint/no-explicit-any

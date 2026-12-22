@@ -1,28 +1,47 @@
+import { cache } from 'react';
 import { getCurrentUser } from '@/lib/auth';
 import { prisma } from '@/lib/db';
 
-export const checkSubscription = async () => {
-    const user = await getCurrentUser();
+type SubscriptionRow = {
+    dodoSubscriptionId: string | null;
+    dodoCurrentPeriodEnd: Date | null;
+    dodoStatus: string | null;
+    dodoCancelAtPeriodEnd: boolean;
+};
 
-    if (!user) return false;
+function isActive(sub: SubscriptionRow | null): boolean {
+    return !!(
+        sub &&
+        sub.dodoStatus === 'active' &&
+        sub.dodoSubscriptionId &&
+        sub.dodoCurrentPeriodEnd &&
+        sub.dodoCurrentPeriodEnd.getTime() > Date.now()
+    );
+}
 
-    const userSubscription = await prisma.userSubscription.findUnique({
-        where: { userId: user.id },
+/** Subscription row and Pro status for a user, in one query. */
+export const getSubscriptionStatus = cache(async (userId: string) => {
+    const subscription = await prisma.userSubscription.findUnique({
+        where: { userId },
         select: {
             dodoSubscriptionId: true,
             dodoCurrentPeriodEnd: true,
             dodoStatus: true,
+            dodoCancelAtPeriodEnd: true,
         },
     });
 
-    if (!userSubscription) return false;
+    return { isPro: isActive(subscription), subscription };
+});
 
-    // Check if subscription is active and not expired
-    const isValid =
-        userSubscription.dodoStatus === 'active' &&
-        userSubscription.dodoSubscriptionId &&
-        userSubscription.dodoCurrentPeriodEnd &&
-        userSubscription.dodoCurrentPeriodEnd.getTime() > Date.now();
+/**
+ * Whether the user has an active Pro subscription.
+ * Pass the user when you already have it to skip another Supabase Auth call.
+ */
+export const checkSubscription = async (user?: { id: string } | null) => {
+    const current = user === undefined ? await getCurrentUser() : user;
+    if (!current) return false;
 
-    return !!isValid;
+    const { isPro } = await getSubscriptionStatus(current.id);
+    return isPro;
 };

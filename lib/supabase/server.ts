@@ -9,16 +9,18 @@ export const createClient = async () => {
         process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
         {
             cookies: {
-                get(name: string) {
-                    return cookieStore.get(name)?.value
+                getAll() {
+                    return cookieStore.getAll()
                 },
-                // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                set(name: string, value: string, options: any) {
-                    cookieStore.set(name, value, options)
-                },
-                // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                remove(name: string, options: any) {
-                    cookieStore.set(name, '', { ...options, maxAge: 0 })
+                setAll(cookiesToSet) {
+                    try {
+                        cookiesToSet.forEach(({ name, value, options }) =>
+                            cookieStore.set(name, value, options)
+                        )
+                    } catch {
+                        // Called from a Server Component, where cookies are read-only.
+                        // Safe to ignore: proxy.ts refreshes the session cookies.
+                    }
                 },
             },
         }

@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import { checkSubscription } from '@/lib/subscription';
 import { SubscriptionButton } from '@/components/SubscriptionButton';
 import { Check, ShieldCheck, AlertTriangle } from 'lucide-react';
 import { DEFAULT_OG_IMAGE } from '@/lib/seo';
@@ -51,9 +50,9 @@ const pricingSchema = {
     ],
 };
 
-export default async function PricingPage() {
-    const isPro = await checkSubscription();
-
+// Static: served from the CDN. The Pro/Upgrade state is resolved in the browser
+// by SubscriptionButton, so this page no longer waits on Supabase per request.
+export default function PricingPage() {
     return (
         <div className="min-h-screen bg-[#020617] text-white pt-32 pb-20">
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(pricingSchema) }} />
@@ -166,7 +165,7 @@ export default async function PricingPage() {
                             </li>
                         </ul>
 
-                        <SubscriptionButton isPro={isPro} className="w-full !bg-white !text-slate-900 font-bold hover:!bg-slate-200" />
+                        <SubscriptionButton className="w-full !bg-white !text-slate-900 font-bold hover:!bg-slate-200" />
                     </div>
                 </div>
 

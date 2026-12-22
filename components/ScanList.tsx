@@ -5,7 +5,7 @@ import { ExternalLink, Calendar, Link as LinkIcon } from 'lucide-react';
 import CopyButton from './CopyButton';
 import DeleteButton from './DeleteButton';
 import RescanButton from './RescanButton';
-import { createClient } from '@/lib/supabase/server';
+import { getCurrentUser } from '@/lib/auth';
 import { redirect } from 'next/navigation';
 
 async function getRecentScans(userId: string) {
@@ -69,8 +69,7 @@ async function getRecentScans(userId: string) {
 }
 
 export default async function ScanList() {
-    const supabase = await createClient();
-    const { data: { user } } = await supabase.auth.getUser();
+    const user = await getCurrentUser();
 
     if (!user) {
         redirect('/login');
