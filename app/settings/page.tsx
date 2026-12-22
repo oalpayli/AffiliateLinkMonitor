@@ -1,6 +1,5 @@
-import { checkSubscription } from '@/lib/subscription';
+import { getSubscriptionStatus } from '@/lib/subscription';
 import { getCurrentUser } from '@/lib/auth';
-import { prisma } from '@/lib/db';
 import SettingsClient from '@/components/SettingsClient';
 import { redirect } from 'next/navigation';
 
@@ -13,27 +12,23 @@ export default async function SettingsPage() {
         redirect('/login');
     }
 
-    const userId = user.id;
-    const isPro = await checkSubscription();
-
+    // One query for both the Pro flag and the billing details
+    let isPro = false;
     let subscriptionData = null;
 
-    if (userId && isPro) {
-        try {
-            const subscription = await prisma.userSubscription.findUnique({
-                where: { userId }
-            });
+    try {
+        const status = await getSubscriptionStatus(user.id);
+        isPro = status.isPro;
 
-            if (subscription && subscription.dodoSubscriptionId) {
-                subscriptionData = {
-                    periodEnd: subscription.dodoCurrentPeriodEnd,
-                    isCancelled: subscription.dodoCancelAtPeriodEnd || false
-                };
-            }
-        } catch (error) {
-            console.error('Error fetching subscription data:', error);
-            // Continue without subscription data
+        if (isPro && status.subscription?.dodoSubscriptionId) {
+            subscriptionData = {
+                periodEnd: status.subscription.dodoCurrentPeriodEnd,
+                isCancelled: status.subscription.dodoCancelAtPeriodEnd || false
+            };
         }
+    } catch (error) {
+        console.error('Error fetching subscription data:', error);
+        // Continue as free plan without subscription data
     }
 
     return <SettingsClient isPro={isPro} subscriptionData={subscriptionData} />;

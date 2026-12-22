@@ -30,7 +30,7 @@ export async function POST(request: Request) {
 
         // Check rate limits
         const user = await getCurrentUser();
-        const isPro = user ? await checkSubscription() : false;
+        const isPro = await checkSubscription(user);
         const identifier = await getIdentifier(request, user);
 
         const { allowed, remaining } = await checkScanLimit(identifier, isPro);

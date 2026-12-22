@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Loader2, Zap } from "lucide-react";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
@@ -13,14 +13,31 @@ import CheckoutPausedDialog from "@/components/CheckoutPausedDialog";
 const CHECKOUT_PAUSED = true;
 
 interface SubscriptionButtonProps {
-    isPro: boolean;
+    /** Pro status known on the server. Omit it on static pages to look it up in the browser. */
+    isPro?: boolean;
     className?: string;
 }
 
-export const SubscriptionButton = ({ isPro = false, className }: SubscriptionButtonProps) => {
+export const SubscriptionButton = ({ isPro: isProProp, className }: SubscriptionButtonProps) => {
     const [loading, setLoading] = useState(false);
     const [pausedDialogOpen, setPausedDialogOpen] = useState(false);
+    const [detectedPro, setDetectedPro] = useState(false);
     const router = useRouter();
+    const isPro = isProProp ?? detectedPro;
+
+    // Static pages (e.g. /pricing) don't know the user; ask the API once.
+    // 401 for signed-out visitors simply leaves the button as "Upgrade to Pro".
+    useEffect(() => {
+        if (isProProp !== undefined) return;
+        let cancelled = false;
+        fetch('/api/subscription-status')
+            .then(res => (res.ok ? res.json() : null))
+            .then(data => {
+                if (!cancelled && data?.isPro) setDetectedPro(true);
+            })
+            .catch(() => { /* treat as not Pro */ });
+        return () => { cancelled = true; };
+    }, [isProProp]);
 
     const onClick = async () => {
         // Track click
