@@ -1,31 +1,39 @@
 import { headers } from 'next/headers';
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
+import { dodo } from '@/lib/dodo';
 import { getUserIdByEmail } from '@/lib/supabase-admin';
 
 export async function POST(req: Request) {
     const body = await req.text();
     const headerList = await headers();
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    const signature = headerList.get('dodo-signature') as string;
 
-    let event;
+    const webhookSecret = process.env.DODO_WEBHOOK_SECRET;
+    if (!webhookSecret) {
+        // Fail closed: never accept unsigned events, otherwise anyone could grant themselves Pro.
+        console.error('[DODO WEBHOOK] DODO_WEBHOOK_SECRET is not configured; rejecting event');
+        return new NextResponse('Webhook not configured', { status: 500 });
+    }
+
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    let event: any;
 
     try {
-        // Parse the webhook payload
-        // Note: Dodo Payments webhook signature verification will be added
-        // when we have the webhook secret
-        event = JSON.parse(body);
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    } catch (error: any) {
-        console.error('Webhook parsing failed:', error.message);
-        return new NextResponse(`Webhook Error: ${error.message}`, { status: 400 });
+        // Verifies the Standard Webhooks signature (webhook-id / webhook-timestamp / webhook-signature)
+        // and rejects tampered bodies and stale (replayed) timestamps.
+        event = dodo.webhooks.unwrap(body, {
+            headers: Object.fromEntries(headerList.entries()),
+            key: webhookSecret,
+        });
+    } catch (error: unknown) {
+        console.error('[DODO WEBHOOK] Signature verification failed:', error instanceof Error ? error.message : error);
+        return new NextResponse('Invalid webhook signature', { status: 401 });
     }
 
     const data = event.data || event;
     const eventType = event.event_name || event.type;
 
-    console.log('[DODO WEBHOOK]', eventType, data);
+    console.log('[DODO WEBHOOK]', eventType, data?.subscription_id || data?.payment_id || data?.id);
 
     try {
         // Handle payment success / subscription created
@@ -38,23 +46,15 @@ export async function POST(req: Request) {
                 payment.metadata?.userId ||
                 payment.metadata?.client_reference_id;
 
-            console.log('[WEBHOOK] Looking for userId in:', {
-                client_reference_id: payment.client_reference_id,
-                custom_data: payment.custom_data,
-                metadata: payment.metadata,
-                customer_email: payment.customer?.email,
-                found: userId
-            });
 
             // If no userId in metadata, try to find user by email via Supabase Admin
             if (!userId && payment.customer?.email) {
-                console.log('[WEBHOOK] No userId in metadata, looking up by email:', payment.customer.email);
+                console.log('[WEBHOOK] No userId in metadata, looking up by customer email');
                 userId = await getUserIdByEmail(payment.customer.email);
             }
 
             if (!userId) {
                 console.error('No userId in payment metadata and could not find user by email');
-                console.error('Full payment object:', JSON.stringify(payment, null, 2));
                 return new NextResponse("User id is required", { status: 400 });
             }
 
