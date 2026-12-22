@@ -5,6 +5,12 @@ import { Loader2, Zap } from "lucide-react";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 import posthog from "posthog-js";
+import CheckoutPausedDialog from "@/components/CheckoutPausedDialog";
+
+// Temporary: the Dodo live checkout link currently returns "This link isn't
+// available". While true, "Upgrade to Pro" shows an info dialog instead of
+// opening checkout. Set to false once the live payment link works.
+const CHECKOUT_PAUSED = true;
 
 interface SubscriptionButtonProps {
     isPro: boolean;
@@ -13,6 +19,7 @@ interface SubscriptionButtonProps {
 
 export const SubscriptionButton = ({ isPro = false, className }: SubscriptionButtonProps) => {
     const [loading, setLoading] = useState(false);
+    const [pausedDialogOpen, setPausedDialogOpen] = useState(false);
     const router = useRouter();
 
     const onClick = async () => {
@@ -22,6 +29,12 @@ export const SubscriptionButton = ({ isPro = false, className }: SubscriptionBut
         // If already Pro, go to settings page where custom management UI is
         if (isPro) {
             router.push('/settings');
+            return;
+        }
+
+        if (CHECKOUT_PAUSED) {
+            posthog.capture('Checkout Paused Dialog Shown');
+            setPausedDialogOpen(true);
             return;
         }
 
@@ -103,20 +116,26 @@ export const SubscriptionButton = ({ isPro = false, className }: SubscriptionBut
     };
 
     return (
-        <button
-            onClick={onClick}
-            disabled={loading}
-            className={`flex items-center justify-center gap-2 px-4 py-2 rounded-lg font-medium transition-all ${isPro
-                ? "bg-slate-800 text-white hover:bg-slate-700"
-                : "bg-indigo-600 text-white hover:bg-indigo-700 shadow-lg shadow-indigo-500/20"
-                } ${className || ""}`}
-        >
-            {loading ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-            ) : (
-                <Zap className={`h-4 w-4 ${isPro ? "text-yellow-500 fill-yellow-500" : "fill-current"}`} />
-            )}
-            {isPro ? "Manage Subscription" : "Upgrade to Pro"}
-        </button>
+        <>
+            <button
+                onClick={onClick}
+                disabled={loading}
+                className={`flex items-center justify-center gap-2 px-4 py-2 rounded-lg font-medium transition-all ${isPro
+                    ? "bg-slate-800 text-white hover:bg-slate-700"
+                    : "bg-indigo-600 text-white hover:bg-indigo-700 shadow-lg shadow-indigo-500/20"
+                    } ${className || ""}`}
+            >
+                {loading ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                    <Zap className={`h-4 w-4 ${isPro ? "text-yellow-500 fill-yellow-500" : "fill-current"}`} />
+                )}
+                {isPro ? "Manage Subscription" : "Upgrade to Pro"}
+            </button>
+            <CheckoutPausedDialog
+                isOpen={pausedDialogOpen}
+                onClose={() => setPausedDialogOpen(false)}
+            />
+        </>
     );
 };
