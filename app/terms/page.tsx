@@ -60,7 +60,7 @@ const sections: LegalSection[] = [
                 <li>The Free plan is free with the limits shown on the <Link href="/pricing">pricing page</Link>. We may change free limits with notice.</li>
                 <li>The Pro plan is billed monthly in advance through Dodo Payments, our merchant of record, and renews automatically until cancelled.</li>
                 <li>You can cancel at any time from your account settings. Pro features stay active until the end of the paid period.</li>
-                <li>If you are not happy, email us within 14 days of your first Pro payment for a full refund.</li>
+                <li>If you are not happy, email us within 14 days of your first Pro payment for a full refund. See our <Link href="/refund">Refund Policy</Link>.</li>
                 <li>We will give at least 30 days&apos; notice by email before changing the price of an existing subscription.</li>
             </ul>
         ),

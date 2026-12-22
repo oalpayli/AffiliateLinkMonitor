@@ -67,6 +67,7 @@ export default function Footer() {
                             <li><Link href="/blog/best-affiliate-link-monitoring-tools" className="hover:text-purple-400 transition-colors py-1 block">Best Tools Compared</Link></li>
                             <li><Link href="/privacy" className="hover:text-purple-400 transition-colors py-1 block">Privacy Policy</Link></li>
                             <li><Link href="/terms" className="hover:text-purple-400 transition-colors py-1 block">Terms of Service</Link></li>
+                            <li><Link href="/refund" className="hover:text-purple-400 transition-colors py-1 block">Refund Policy</Link></li>
                         </ul>
                     </div>
                 </div>
