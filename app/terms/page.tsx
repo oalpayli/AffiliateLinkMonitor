@@ -1,76 +1,149 @@
-import React from 'react';
-import { Scale, FileText, AlertTriangle, HelpCircle, Mail } from 'lucide-react';
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { Scale } from 'lucide-react';
+import LegalPage, { type LegalSection } from '@/components/LegalPage';
+
+export const metadata: Metadata = {
+    title: 'Terms of Service',
+    description: 'The terms that govern your use of Affiliate Link Monitor, including plans, billing, refunds and acceptable use.',
+    alternates: { canonical: 'https://www.affiliatelinkmonitoring.com/terms' },
+};
+
+const CONTACT = 'info@affiliatelinkmonitoring.com';
+
+const sections: LegalSection[] = [
+    {
+        title: 'The Service',
+        body: (
+            <>
+                <p>
+                    Affiliate Link Monitor (affiliatelinkmonitoring.com, the &quot;Service&quot;) checks the links on web pages you
+                    choose — on a schedule or on demand — and reports broken links, out-of-stock or removed products, and links it
+                    could not verify. A &quot;monitor&quot; is one page URL; every link on that page is checked on each scan.
+                </p>
+                <p>
+                    By creating an account or using the Service you agree to these terms. If you use it on behalf of a company,
+                    you confirm you can bind that company to them.
+                </p>
+            </>
+        ),
+    },
+    {
+        title: 'Your account',
+        body: (
+            <ul>
+                <li>You must provide a valid email address and keep your login details secure.</li>
+                <li>You are responsible for activity under your account.</li>
+                <li>You must be at least 16 years old to use the Service.</li>
+            </ul>
+        ),
+    },
+    {
+        title: 'Acceptable use',
+        body: (
+            <>
+                <p>You may only add pages you own or are authorised to check. You agree not to:</p>
+                <ul>
+                    <li>use the Service to overload, attack or scrape third-party sites beyond normal link checking;</li>
+                    <li>circumvent plan limits, rate limits or security measures, or resell the Service without our permission;</li>
+                    <li>use the Service for anything unlawful.</li>
+                </ul>
+                <p>We may suspend accounts that break these rules or put the Service at risk.</p>
+            </>
+        ),
+    },
+    {
+        title: 'Plans, billing and refunds',
+        body: (
+            <ul>
+                <li>The Free plan is free with the limits shown on the <Link href="/pricing">pricing page</Link>. We may change free limits with notice.</li>
+                <li>The Pro plan is billed monthly in advance through Dodo Payments, our merchant of record, and renews automatically until cancelled.</li>
+                <li>You can cancel at any time from your account settings. Pro features stay active until the end of the paid period.</li>
+                <li>If you are not happy, email us within 14 days of your first Pro payment for a full refund.</li>
+                <li>We will give at least 30 days&apos; notice by email before changing the price of an existing subscription.</li>
+            </ul>
+        ),
+    },
+    {
+        title: 'Accuracy of results',
+        body: (
+            <p>
+                Link checks depend on third-party sites. Sites can block automated checks, change their pages, or respond
+                differently to different visitors, so results may occasionally be incomplete or wrong. When a site blocks our
+                checker we mark the link &quot;couldn&apos;t verify&quot; rather than broken. The Service helps you find problems
+                faster; it does not guarantee that every broken link or lost commission will be detected.
+            </p>
+        ),
+    },
+    {
+        title: 'Your data',
+        body: (
+            <p>
+                You keep ownership of the URLs and data you add. You give us the permission we need to process them to run the
+                Service. How we handle personal data is described in our <Link href="/privacy">Privacy Policy</Link>.
+            </p>
+        ),
+    },
+    {
+        title: 'Availability and changes',
+        body: (
+            <p>
+                We aim to keep the Service available but do not guarantee uninterrupted operation. We may change or discontinue
+                features; if we discontinue the Pro plan we will refund any unused prepaid period.
+            </p>
+        ),
+    },
+    {
+        title: 'Disclaimer and limitation of liability',
+        body: (
+            <>
+                <p>
+                    Except as required by law, the Service is provided &quot;as is&quot; without warranties of any kind. We are not
+                    liable for lost profits, lost commissions or indirect damages arising from your use of the Service.
+                </p>
+                <p>
+                    Our total liability for any claim is limited to the amount you paid us in the 12 months before the claim.
+                    Nothing in these terms limits liability that cannot be limited by law, or your statutory rights as a consumer.
+                </p>
+            </>
+        ),
+    },
+    {
+        title: 'Ending the agreement',
+        body: (
+            <p>
+                You can stop using the Service and ask us to delete your account at any time. We may end or suspend your access
+                if you materially break these terms. Sections that by their nature should survive termination will do so.
+            </p>
+        ),
+    },
+    {
+        title: 'Changes to these terms',
+        body: (
+            <p>
+                We may update these terms. For material changes we will update the date above and email account holders before
+                the changes take effect. Continuing to use the Service after that means you accept the updated terms.
+            </p>
+        ),
+    },
+    {
+        title: 'Contact',
+        body: (
+            <p>
+                Questions about these terms: <a href={`mailto:${CONTACT}`}>{CONTACT}</a>.
+            </p>
+        ),
+    },
+];
 
 export default function TermsOfService() {
     return (
-        <div className="min-h-screen bg-slate-950 text-slate-300 pb-20">
-            <div className="bg-slate-900 border-b border-white/5 py-12">
-                <div className="container mx-auto px-4 text-center">
-                    <h1 className="text-4xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-indigo-400 mb-4 flex items-center justify-center gap-3">
-                        <Scale className="h-10 w-10 text-blue-400" />
-                        Terms of Service
-                    </h1>
-                    <p className="text-slate-400 text-lg">Last Updated: January 15, 2026</p>
-                </div>
-            </div>
-
-            <div className="container mx-auto px-4 py-12 max-w-4xl space-y-12">
-                <section className="space-y-4">
-                    <h2 className="text-2xl font-semibold text-white flex items-center gap-2">
-                        <FileText className="h-6 w-6 text-blue-500" />
-                        1. Acceptance of Terms
-                    </h2>
-                    <p>
-                        By accessing or using our website and services, you agree to bound by these Terms of Service and all applicable laws and regulations. If you do not agree with any of these terms, you are prohibited from using or accessing this site.
-                    </p>
-                </section>
-
-                <section className="space-y-4">
-                    <h2 className="text-2xl font-semibold text-white flex items-center gap-2">
-                        <AlertTriangle className="h-6 w-6 text-amber-500" />
-                        2. Use License
-                    </h2>
-                    <p>
-                        Permission is granted to temporarily download one copy of the materials (information or software) on Affiliate Link Monitor's website for personal, non-commercial transitory viewing only. This is the grant of a license, not a transfer of title, and under this license you may not:
-                    </p>
-                    <ul className="list-disc list-inside space-y-2 ml-4">
-                        <li>Modify or copy the materials;</li>
-                        <li>Use the materials for any commercial purpose, or for any public display;</li>
-                        <li>Attempt to decompile or reverse engineer any software contained on the website;</li>
-                        <li>Remove any copyright or other proprietary notations from the materials.</li>
-                    </ul>
-                </section>
-
-                <section className="space-y-4">
-                    <h2 className="text-2xl font-semibold text-white flex items-center gap-2">
-                        <Scale className="h-6 w-6 text-red-500" />
-                        3. Disclaimer
-                    </h2>
-                    <p>
-                        The materials on Affiliate Link Monitor's website are provided on an 'as is' basis. We make no warranties, expressed or implied, and hereby disclaim and negate all other warranties including, without limitation, implied warranties or conditions of merchantability, fitness for a particular purpose, or non-infringement of intellectual property or other violation of rights.
-                    </p>
-                </section>
-
-                <section className="space-y-4">
-                    <h2 className="text-2xl font-semibold text-white flex items-center gap-2">
-                        <HelpCircle className="h-6 w-6 text-purple-500" />
-                        4. Limitations
-                    </h2>
-                    <p>
-                        In no event shall Affiliate Link Monitor or its suppliers be liable for any damages (including, without limitation, damages for loss of data or profit, or due to business interruption) arising out of the use or inability to use the materials on our website, even if we have been notified orally or in writing of the possibility of such damage.
-                    </p>
-                </section>
-
-                <section className="space-y-4">
-                    <h2 className="text-2xl font-semibold text-white flex items-center gap-2">
-                        <Mail className="h-6 w-6 text-pink-500" />
-                        5. Contact Info
-                    </h2>
-                    <p>
-                        If you have any questions about these Terms, pleas contact us at <a href="mailto:info@affiliatelinkmonitoring.com" className="text-indigo-400 hover:underline">info@affiliatelinkmonitoring.com</a>.
-                    </p>
-                </section>
-            </div>
-        </div>
+        <LegalPage
+            title="Terms of Service"
+            icon={<Scale className="h-10 w-10 text-emerald-400" />}
+            lastUpdated="December 22, 2026"
+            intro={<p>Please read these terms before using Affiliate Link Monitor. They are written to be short and readable.</p>}
+            sections={sections}
+        />
     );
 }
