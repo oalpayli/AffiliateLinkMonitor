@@ -1,11 +1,13 @@
 import { NextResponse } from 'next/server';
 import { requireAuth } from '@/lib/auth';
 import { prisma } from '@/lib/db';
+import { dodo } from '@/lib/dodo';
 
 /**
- * Cancel Dodo Payments subscription
- * Note: For full cancellation, user should cancel via Dodo Dashboard
- * This marks subscription as "will cancel at period end" in our database
+ * Cancel the user's Dodo Payments subscription at the end of the current
+ * billing period. Dodo is told first; our database is only updated once Dodo
+ * has accepted the change, so the UI never claims a cancellation that did not
+ * happen (and the customer is not charged again).
  */
 export async function POST() {
     try {
@@ -17,35 +19,42 @@ export async function POST() {
         });
 
         if (!subscription?.dodoSubscriptionId) {
-            return new NextResponse("No active subscription", { status: 404 });
+            return NextResponse.json({ error: 'No active subscription' }, { status: 404 });
         }
 
-        // Update local database to mark as "will cancel"
+        const updated = await dodo.subscriptions.update(subscription.dodoSubscriptionId, {
+            cancel_at_next_billing_date: true,
+        });
+
+        const periodEnd = updated.next_billing_date
+            ? new Date(updated.next_billing_date)
+            : subscription.dodoCurrentPeriodEnd;
+
         await prisma.userSubscription.update({
             where: { userId },
             data: {
                 dodoCancelAtPeriodEnd: true,
+                dodoCurrentPeriodEnd: periodEnd,
             },
         });
 
-        console.log('[DODO_CANCEL] Subscription marked for cancellation:', {
+        console.log('[DODO_CANCEL] Subscription set to cancel at period end:', {
             userId,
             subscriptionId: subscription.dodoSubscriptionId,
-            periodEnd: subscription.dodoCurrentPeriodEnd
+            periodEnd,
         });
 
-        return NextResponse.json({
-            success: true,
-            periodEnd: subscription.dodoCurrentPeriodEnd,
-            message: 'To fully cancel, please visit Dodo Payments dashboard'
-        });
+        return NextResponse.json({ success: true, periodEnd });
 
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (error: any) {
         console.error('[DODO_CANCEL]', error);
         if (error.message === 'Unauthorized') {
-            return new NextResponse("Unauthorized", { status: 401 });
+            return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
         }
-        return new NextResponse(`Failed to cancel: ${error.message}`, { status: 500 });
+        return NextResponse.json(
+            { error: 'Could not cancel the subscription. Please try again or contact info@affiliatelinkmonitoring.com.' },
+            { status: 500 }
+        );
     }
 }

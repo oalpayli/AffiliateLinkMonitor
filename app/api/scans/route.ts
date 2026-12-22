@@ -1,27 +1,15 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { requireAuth } from '@/lib/auth';
+import { scansOwnedBy } from '@/lib/scan-access';
 
 export async function GET() {
     try {
         const user = await requireAuth();
 
-        // Get user's monitor IDs to filter scans
-        const userMonitors = await prisma.monitor.findMany({
-            where: { userId: user.id },
-            select: { id: true }
-        });
-
-        const monitorIds = userMonitors.map(m => m.id);
-
-        // Fetch only scans belonging to user's monitors
+        // Only the user's own manual scans and scans of their monitors
         const scans = await prisma.scan.findMany({
-            where: {
-                OR: [
-                    { monitorId: { in: monitorIds } },
-                    { monitorId: null } // Include orphaned scans if needed
-                ]
-            },
+            where: scansOwnedBy(user.id),
             orderBy: {
                 createdAt: 'desc',
             },

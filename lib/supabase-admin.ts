@@ -18,21 +18,29 @@ export const supabaseAdmin = createClient(
  */
 export async function getUserIdByEmail(email: string): Promise<string | null> {
     try {
-        const { data, error } = await supabaseAdmin.auth.admin.listUsers();
+        const target = email.toLowerCase();
+        const perPage = 1000;
 
-        if (error) {
-            console.error('[SUPABASE ADMIN] Error listing users:', error);
-            return null;
+        // listUsers is paginated (default 50 per page): walk every page
+        for (let page = 1; page <= 100; page++) {
+            const { data, error } = await supabaseAdmin.auth.admin.listUsers({ page, perPage });
+
+            if (error) {
+                console.error('[SUPABASE ADMIN] Error listing users:', error);
+                return null;
+            }
+
+            const user = data.users.find(u => u.email?.toLowerCase() === target);
+            if (user) {
+                console.log('[SUPABASE ADMIN] Found user by email:', user.id);
+                return user.id;
+            }
+
+            if (data.users.length < perPage) break;
         }
 
-        const user = data.users.find(u => u.email?.toLowerCase() === email.toLowerCase());
-
-        if (user) {
-            console.log('[SUPABASE ADMIN] Found user by email:', user.id);
-            return user.id;
-        }
-
-        console.log('[SUPABASE ADMIN] No user found with email:', email);
+        // Don't write the email address to logs
+        console.log('[SUPABASE ADMIN] No user found for the given email');
         return null;
     } catch (error) {
         console.error('[SUPABASE ADMIN] Exception finding user:', error);

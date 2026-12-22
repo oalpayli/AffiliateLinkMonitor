@@ -58,9 +58,12 @@ export async function POST(req: Request) {
                 return new NextResponse("User id is required", { status: 400 });
             }
 
-            // Calculate period end (assuming monthly subscription)
-            const currentPeriodEnd = new Date();
-            currentPeriodEnd.setMonth(currentPeriodEnd.getMonth() + 1);
+            // Prefer Dodo's own billing date; fall back to one month from now
+            let currentPeriodEnd = payment.next_billing_date ? new Date(payment.next_billing_date) : null;
+            if (!currentPeriodEnd || Number.isNaN(currentPeriodEnd.getTime())) {
+                currentPeriodEnd = new Date();
+                currentPeriodEnd.setMonth(currentPeriodEnd.getMonth() + 1);
+            }
 
             await prisma.userSubscription.upsert({
                 where: { userId },

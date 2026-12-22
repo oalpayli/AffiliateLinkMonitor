@@ -53,7 +53,7 @@ export const checkMonitor = inngest.createFunction(
 
         const result = await step.run("perform-scan", async () => {
             // Re-use our existing logic!
-            return await performFullScan(url, monitorId);
+            return await performFullScan(url, { monitorId });
         });
 
         // Handle Alerts
@@ -88,7 +88,7 @@ export const checkMonitor = inngest.createFunction(
 
             await prisma.monitor.update({
                 where: { id: monitorId },
-                data: { nextRun }
+                data: { lastRun: new Date(), nextRun }
             });
         });
 

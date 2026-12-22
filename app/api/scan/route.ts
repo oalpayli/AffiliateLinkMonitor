@@ -4,17 +4,28 @@ import { performFullScan } from '@/lib/scraper/service';
 import { getCurrentUser } from '@/lib/auth';
 import { checkSubscription } from '@/lib/subscription';
 import { getIdentifier, checkScanLimit, incrementScanCount } from '@/lib/rate-limit';
+import { assertPublicHttpUrl, UnsafeUrlError } from '@/lib/url-safety';
 
 export async function POST(request: Request) {
     try {
         const body = await request.json();
         const { url } = body;
 
-        if (!url) {
+        if (!url || typeof url !== 'string') {
             return NextResponse.json(
                 { error: 'URL is required' },
                 { status: 400 }
             );
+        }
+
+        // Reject non-public URLs before they count against the scan quota
+        try {
+            await assertPublicHttpUrl(url);
+        } catch (error) {
+            if (error instanceof UnsafeUrlError) {
+                return NextResponse.json({ error: error.message }, { status: 400 });
+            }
+            throw error;
         }
 
         // Check rate limits
@@ -58,7 +69,8 @@ export async function POST(request: Request) {
             }
         }
 
-        const scan = await performFullScan(url, monitorId);
+        // Manual scans by a signed-in user are owned by that user, so only they can see them
+        const scan = await performFullScan(url, { monitorId, userId: user?.id });
 
         return NextResponse.json({ ...scan, remaining }, { status: 201 });
     } catch (error) {

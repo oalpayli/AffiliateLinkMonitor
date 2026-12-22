@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { requireAuth } from '@/lib/auth';
+import { scansOwnedBy } from '@/lib/scan-access';
 
 export async function GET(
     request: Request,
@@ -10,26 +11,16 @@ export async function GET(
         const user = await requireAuth();
         const { id } = await params;
 
-        const scan = await prisma.scan.findUnique({
-            where: { id },
-            include: {
-                links: true,
-                monitor: true // For ownership validation
-            },
+        // Ownership is part of the query: other users' scans look like they don't exist
+        const scan = await prisma.scan.findFirst({
+            where: { id, ...scansOwnedBy(user.id) },
+            include: { links: true },
         });
 
         if (!scan) {
             return NextResponse.json(
                 { error: 'Scan not found' },
                 { status: 404 }
-            );
-        }
-
-        // Validate ownership
-        if (scan.monitor && scan.monitor.userId !== user.id) {
-            return NextResponse.json(
-                { error: 'Unauthorized' },
-                { status: 403 }
             );
         }
 
@@ -59,25 +50,18 @@ export async function DELETE(
         const user = await requireAuth();
         const { id } = await params;
 
-        // Find scan with ownership check in the query itself
-        const scan = await prisma.scan.findFirst({
-            where: {
-                id,
-                monitor: {
-                    userId: user.id // Only find if belongs to user
-                }
-            },
-            include: { monitor: true }
+        // Users can delete their own manual scans and scans of their monitors
+        const { count } = await prisma.scan.deleteMany({
+            where: { id, ...scansOwnedBy(user.id) },
         });
 
-        if (!scan) {
+        if (count === 0) {
             return NextResponse.json(
                 { error: 'Scan not found or unauthorized' },
                 { status: 404 }
             );
         }
 
-        await prisma.scan.delete({ where: { id } });
         return NextResponse.json({ message: 'Scan deleted' });
 
     } catch (error) {

@@ -35,7 +35,7 @@ export async function GET(request: Request) {
         for (const monitor of pendingMonitors) {
             try {
                 console.log(`Running scheduled scan for: ${monitor.url}`);
-                const scan = await performFullScan(monitor.url, monitor.id);
+                const scan = await performFullScan(monitor.url, { monitorId: monitor.id });
 
                 // 3. Calculate next run
                 const nextRun = new Date();

@@ -1,5 +1,6 @@
 import { prisma } from '../db.ts';
 import { scrapeAffiliateLinks, checkLinkHealth } from './idx.ts';
+import { assertPublicHttpUrl } from '../url-safety.ts';
 
 interface LinkResult {
     href: string;
@@ -8,12 +9,20 @@ interface LinkResult {
     stockStatus?: 'in_stock' | 'out_of_stock' | 'unknown';
 }
 
-export async function saveScanResult(url: string, affiliateLinks: LinkResult[], monitorId?: string) {
+export interface ScanOwner {
+    /** Scan belongs to this monitor (owned through monitor.userId). */
+    monitorId?: string;
+    /** Signed-in user who ran a manual scan. */
+    userId?: string;
+}
+
+export async function saveScanResult(url: string, affiliateLinks: LinkResult[], owner: ScanOwner = {}) {
     try {
         const scan = await prisma.scan.create({
             data: {
                 url,
-                monitorId,
+                monitorId: owner.monitorId,
+                userId: owner.userId,
                 links: {
                     create: affiliateLinks.map(link => ({
                         href: link.href,
@@ -34,7 +43,10 @@ export async function saveScanResult(url: string, affiliateLinks: LinkResult[], 
     }
 }
 
-export async function performFullScan(url: string, monitorId?: string) {
+export async function performFullScan(url: string, owner: ScanOwner = {}) {
+    // 0. Never fetch private, loopback or metadata addresses on a user's behalf (SSRF)
+    await assertPublicHttpUrl(url);
+
     // 1. Scrape for links
     const result = await scrapeAffiliateLinks(url);
 
@@ -89,6 +101,6 @@ export async function performFullScan(url: string, monitorId?: string) {
     }
 
     // 3. Save to DB
-    const scan = await saveScanResult(url, processedLinks, monitorId);
+    const scan = await saveScanResult(url, processedLinks, owner);
     return scan;
 }
