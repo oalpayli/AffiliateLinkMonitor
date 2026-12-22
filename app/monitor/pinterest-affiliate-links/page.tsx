@@ -1,12 +1,14 @@
 import type { Metadata } from 'next';
 import MonitorPlatformPage from '@/components/MonitorPlatformPage';
+import { DEFAULT_OG_IMAGE } from '@/lib/seo';
 
 export const metadata: Metadata = {
-    title: 'Pinterest Affiliate Link Monitor — Detect Broken Pin Links Automatically',
-    description: 'Monitor your Pinterest affiliate links 24/7. Get instant alerts when products go out of stock, pages return 404, or destination URLs change. Free plan available.',
+    title: 'Pinterest Affiliate Link Monitor — Broken Pin Links',
+    description: 'Monitor your Pinterest affiliate links automatically. Get an email when products go out of stock, pages 404 or destinations change. Free plan.',
     keywords: ['pinterest affiliate link monitor', 'monitor pinterest affiliate links', 'pinterest broken link checker', 'pinterest pin link monitoring'],
     alternates: { canonical: 'https://www.affiliatelinkmonitoring.com/monitor/pinterest-affiliate-links' },
     openGraph: {
+        images: [DEFAULT_OG_IMAGE],
         title: 'Pinterest Affiliate Link Monitor — Detect Broken Pin Links Automatically',
         description: 'Instant alerts when your Pinterest affiliate links break, products go out of stock, or destination pages return 404s.',
         url: 'https://www.affiliatelinkmonitoring.com/monitor/pinterest-affiliate-links',
@@ -31,7 +33,7 @@ const config = {
         'Check Amazon, retailer, and direct affiliate links from pins',
         'Monitor evergreen pins from months or years ago',
         'Hourly, daily, or weekly scan frequency',
-        'Email alerts within 60 seconds of a failure',
+        'Email alert as soon as a scan finds a problem',
         'Works with LTK, Amazon, and any retailer link',
         'Free tool available: scan any URL instantly',
         'Free plan with 10 monitors — no credit card required',

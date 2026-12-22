@@ -1,12 +1,14 @@
 import type { Metadata } from 'next';
 import AudiencePage from '@/components/AudiencePage';
+import { DEFAULT_OG_IMAGE } from '@/lib/seo';
 
 export const metadata: Metadata = {
-    title: 'Affiliate Link Monitor for Agencies — Manage Client Link Health at Scale',
-    description: 'Monitor affiliate links across multiple client sites automatically. Bulk import, instant alerts, and link health dashboards for affiliate content agencies. Free plan available.',
+    title: 'Affiliate Link Monitoring for Agencies',
+    description: 'Monitor affiliate links across client sites automatically. Bulk import, email alerts and link health dashboards for content agencies. Free plan.',
     keywords: ['affiliate link monitor agencies', 'agency affiliate link checker', 'client affiliate link monitoring', 'affiliate content agency link health'],
     alternates: { canonical: 'https://www.affiliatelinkmonitoring.com/for/affiliate-agencies' },
     openGraph: {
+        images: [DEFAULT_OG_IMAGE],
         title: 'Affiliate Link Monitor for Affiliate Agencies',
         description: 'Monitor client affiliate links at scale. Bulk import, instant alerts, and health dashboards across multiple sites.',
         url: 'https://www.affiliatelinkmonitoring.com/for/affiliate-agencies',
@@ -27,7 +29,7 @@ const config = {
     features: [
         'Monitor links across Amazon, ShareASale, CJ, AWIN, Impact, and more',
         'Bulk CSV import for efficient onboarding of new client sites',
-        'Email alerts within 60 seconds — reach clients before issues escalate',
+        'Email alerts as soon as a scan finds a problem — reach clients before issues escalate',
         'Dashboard showing link health across all monitored sites',
         'Detect out-of-stock products, 404 errors, and redirect failures',
         'Hourly scans for high-priority client content (Pro)',
@@ -38,7 +40,7 @@ const config = {
     ],
     relatedTool: { label: 'Try Free Link Health Scanner', href: '/tools/link-health-scanner' },
     relatedBlog: { label: 'Best Affiliate Link Monitoring Tools 2026', href: '/blog/best-affiliate-link-monitoring-tools' },
-    relatedMonitor: { label: 'Multi-Network Monitoring: ShareASale Guide', href: '/monitor/shareasale-links' },
+    relatedMonitor: { label: 'Monitoring by Platform', href: '/monitor' },
     canonicalUrl: 'https://www.affiliatelinkmonitoring.com/for/affiliate-agencies',
 };
 

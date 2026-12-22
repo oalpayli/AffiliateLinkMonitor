@@ -4,17 +4,18 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { Analytics } from "@vercel/analytics/react";
 import "./globals.css";
+import { DEFAULT_OG_IMAGE } from '@/lib/seo';
 
 const BASE_URL = "https://www.affiliatelinkmonitoring.com";
 
 export const metadata: Metadata = {
   metadataBase: new URL(BASE_URL),
   title: {
-    default: "Affiliate Link Monitor — 24/7 Broken Link & Out-of-Stock Detection",
-    template: "%s | Affiliate Link Monitor",
+    default: "Affiliate Link Monitoring for Blogs, Linktree & Pinterest",
+    template: "%s",
   },
   description:
-    "Never lose commissions to broken links & out-of-stock products again. Monitor your Amazon, Linktree, Pinterest and any affiliate links 24/7. Get instant email alerts. Free plan available.",
+    "Check every affiliate link on your blog, Linktree, Pinterest or YouTube as often as hourly. Get an email when a link breaks or goes out of stock.",
   keywords: [
     "affiliate link monitor",
     "broken link checker",
@@ -30,28 +31,20 @@ export const metadata: Metadata = {
   authors: [{ name: "Affiliate Link Monitor" }],
   creator: "Affiliate Link Monitor",
   openGraph: {
+      images: [DEFAULT_OG_IMAGE],
     type: "website",
     locale: "en_US",
     url: BASE_URL,
     siteName: "Affiliate Link Monitor",
-    title: "Affiliate Link Monitor — 24/7 Broken Link & Out-of-Stock Detection",
+    title: "Affiliate Link Monitoring for Blogs, Linktree & Pinterest",
     description:
-      "Never lose commissions to broken links & out-of-stock products. Monitor 24/7, get instant alerts. Free plan available.",
-    images: [
-      {
-        url: `${BASE_URL}/og-image.png`,
-        width: 1200,
-        height: 630,
-        alt: "Affiliate Link Monitor — 24/7 Broken Link & Out-of-Stock Detection",
-      },
-    ],
+      "Check every affiliate link on your pages as often as hourly and get an email when one breaks or goes out of stock. Free plan available.",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Affiliate Link Monitor — 24/7 Broken Link Detection",
+    title: "Affiliate Link Monitoring for Blogs, Linktree & Pinterest",
     description:
-      "Never lose commissions to broken links. Monitor Amazon, Linktree, Pinterest links 24/7. Free plan available.",
-    images: [`${BASE_URL}/og-image.png`],
+      "Check every affiliate link as often as hourly and get an email when one breaks. Free plan available.",
   },
   robots: {
     index: true,
@@ -63,9 +56,6 @@ export const metadata: Metadata = {
       "max-image-preview": "large",
       "max-snippet": -1,
     },
-  },
-  alternates: {
-    canonical: BASE_URL,
   },
 };
 
@@ -84,13 +74,11 @@ const organizationSchema = {
     height: 512,
   },
   email: "info@affiliatelinkmonitoring.com",
-  foundingDate: "2025",
+  foundingDate: "2026",
+  // Only profiles that actually exist. Add G2 / Capterra / AlternativeTo once real listings are live.
   sameAs: [
     "https://instagram.com/affiliatelinkmonitoring",
-    "https://www.producthunt.com/products/affiliate-link-monitor",
-    "https://www.g2.com/products/affiliate-link-monitor",
-    "https://www.capterra.com/p/affiliate-link-monitor",
-    "https://alternativeto.net/software/affiliate-link-monitor/",
+    "https://www.producthunt.com/products/affiliate-link-monitoring",
   ],
   description:
     "We help content creators and affiliate marketers protect their revenue by automatically detecting broken links and out-of-stock products.",

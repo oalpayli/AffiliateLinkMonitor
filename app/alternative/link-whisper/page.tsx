@@ -1,13 +1,15 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Check, X, ArrowRight, Shield, Monitor, Globe, Bell } from 'lucide-react';
+import { DEFAULT_OG_IMAGE } from '@/lib/seo';
 
 export const metadata: Metadata = {
-    title: 'Link Whisper Alternative — Affiliate Link Monitoring Without WordPress',
-    description: 'Looking for a Link Whisper alternative for affiliate link monitoring? Affiliate Link Monitor detects broken affiliate links and out-of-stock products on any platform. Free plan available.',
+    title: 'Link Whisper Alternative for Affiliate Link Monitoring',
+    description: 'Need affiliate link monitoring, not internal linking? Affiliate Link Monitor finds broken and out-of-stock links on any platform. Free plan.',
     keywords: ['link whisper alternative', 'link whisper affiliate link monitor', 'link whisper vs affiliate link monitor', 'affiliate link monitoring without link whisper'],
     alternates: { canonical: 'https://www.affiliatelinkmonitoring.com/alternative/link-whisper' },
     openGraph: {
+        images: [DEFAULT_OG_IMAGE],
         title: 'Link Whisper Alternative — Affiliate Link Monitoring Without WordPress',
         description: 'Proactive affiliate link monitoring without a WordPress plugin. Free plan, works with any platform.',
         url: 'https://www.affiliatelinkmonitoring.com/alternative/link-whisper',
@@ -45,7 +47,7 @@ export default function LinkWhisperAlternativePage() {
                         <div className="grid md:grid-cols-3 gap-6">
                             {[
                                 { icon: <Monitor className="h-6 w-6 text-red-400" />, title: 'Built for Internal Links, Not Affiliate Links', desc: 'Link Whisper is designed to suggest and manage internal SEO links inside WordPress. It doesn\'t specialize in monitoring external affiliate link health or detecting out-of-stock products.' },
-                                { icon: <Bell className="h-6 w-6 text-yellow-400" />, title: 'No Proactive Alerts', desc: 'Link Whisper doesn\'t send you an email when an affiliate link breaks. Affiliate Link Monitor alerts you within 60 seconds of any failure — so you can fix it before losing more commissions.' },
+                                { icon: <Bell className="h-6 w-6 text-yellow-400" />, title: 'No Proactive Alerts', desc: 'Link Whisper doesn\'t send you an email when an affiliate link breaks. Affiliate Link Monitor emails you as soon as a scan finds a failure — so you can fix it before losing more commissions.' },
                                 { icon: <Globe className="h-6 w-6 text-violet-400" />, title: 'WordPress Plugin Only', desc: 'Link Whisper only works inside WordPress. If you use Pinterest, Linktree, a non-WordPress site, or manage links across multiple platforms, you need a platform-agnostic monitoring solution.' },
                             ].map((item, i) => (
                                 <div key={i} className="p-6 rounded-2xl bg-slate-900/50 border border-slate-800">
@@ -75,7 +77,7 @@ export default function LinkWhisperAlternativePage() {
                                         { feature: 'Free Plan', us: true, them: false },
                                         { feature: 'Affiliate Link Monitoring', us: true, them: false },
                                         { feature: 'Out-of-Stock Alerts', us: true, them: false },
-                                        { feature: '60-Second Email Alerts', us: true, them: false },
+                                        { feature: 'Automatic Email Alerts', us: true, them: false },
                                         { feature: 'Works Without WordPress', us: true, them: false },
                                         { feature: 'Internal Link Suggestions', us: false, them: true },
                                         { feature: 'Broken Internal Link Detection', us: false, them: true },

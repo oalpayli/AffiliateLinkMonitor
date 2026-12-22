@@ -1,12 +1,14 @@
 import type { Metadata } from 'next';
 import MonitorPlatformPage from '@/components/MonitorPlatformPage';
+import { DEFAULT_OG_IMAGE } from '@/lib/seo';
 
 export const metadata: Metadata = {
-    title: 'Linktree Affiliate Link Monitor — Detect Broken Bio Links Automatically',
-    description: 'Monitor every affiliate link in your Linktree 24/7. Get instant alerts when product pages go out of stock, links return 404, or destination URLs change. Free plan available.',
+    title: 'Linktree Link Monitor — Detect Broken Bio Links',
+    description: 'Monitor every affiliate link in your Linktree. Get an email when product pages go out of stock, links 404 or destinations change. Free plan.',
     keywords: ['linktree affiliate link monitor', 'monitor linktree links', 'linktree broken link checker', 'linktree link monitoring', 'bio link affiliate monitor'],
     alternates: { canonical: 'https://www.affiliatelinkmonitoring.com/monitor/linktree-links' },
     openGraph: {
+        images: [DEFAULT_OG_IMAGE],
         title: 'Linktree Affiliate Link Monitor — Detect Broken Bio Links Automatically',
         description: 'Instant alerts when your Linktree affiliate links break or products go out of stock.',
         url: 'https://www.affiliatelinkmonitoring.com/monitor/linktree-links',
@@ -17,7 +19,7 @@ const config = {
     platformName: 'Linktree',
     slug: 'linktree-links',
     headline: 'Monitor Linktree Affiliate Links — One Broken Link Costs You Everything',
-    subheadline: 'Your Linktree is the only link your followers see. If any affiliate link on it breaks, you\'re losing traffic from every platform. We monitor every destination URL and alert you within 60 seconds.',
+    subheadline: 'Your Linktree is the only link your followers see. If any affiliate link on it breaks, you\'re losing traffic from every platform. We monitor every destination URL and email you as soon as one fails.',
     badge: 'Bio Link Monitoring',
     whatBreaks: [
         { title: 'Products go out of stock', desc: 'Your top-performing Linktree affiliate link points to an Amazon or brand product that suddenly goes out of stock. Every follower who clicks earns you nothing — and you have no idea.' },
@@ -30,7 +32,7 @@ const config = {
         'Alert on out-of-stock product pages in your bio links',
         'Check Amazon, brand, and retailer links automatically',
         'Hourly, daily, or weekly monitoring options',
-        'Email alerts within 60 seconds of any failure',
+        'Email alert as soon as a scan finds a problem',
         'Works with Linktree, Later, Koji, and any bio link tool',
         'Free tool: scan your Linktree profile instantly',
         'Free plan with 10 monitors — no credit card required',

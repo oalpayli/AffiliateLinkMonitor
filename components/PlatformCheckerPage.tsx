@@ -6,6 +6,7 @@ import { ArrowRight, Activity, Loader2, CheckCircle2, XCircle, AlertCircle, Zap,
 import { usePostHog } from 'posthog-js/react';
 import UpgradeDialog from '@/components/UpgradeDialog';
 import SignupModal, { getPendingScanResults } from '@/components/SignupModal';
+import LinkPreviewList from '@/components/LinkPreviewList';
 
 interface PlatformFAQ {
     question: string;
@@ -107,7 +108,6 @@ export default function PlatformCheckerPage({ config }: { config: PlatformConfig
             ).length || 0;
 
             setScanResult({ url: data.url, totalLinks, affiliateLinks, brokenLinks, oosLinks, links: data.links || [] });
-            setShowSignupModal(true);
 
             posthog?.capture('platform_scan_completed', {
                 platform: config.slug,
@@ -215,8 +215,8 @@ export default function PlatformCheckerPage({ config }: { config: PlatformConfig
                     pendingScanData={{ source: config.slug, result: scanResult }}
                 />
 
-                {/* Scan Result — only after signup */}
-                {scanResult && signupCompleted && (
+                {/* Scan Result — summary + first links are public; full list unlocks with signup */}
+                {scanResult && (
                     <section className="pb-16">
                         <div className="container mx-auto px-4 max-w-2xl">
                             <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-8 backdrop-blur-sm">
@@ -254,12 +254,29 @@ export default function PlatformCheckerPage({ config }: { config: PlatformConfig
                                     </div>
                                 )}
 
+                                <div className="mb-6">
+                                    <LinkPreviewList
+                                        links={scanResult.links}
+                                        unlocked={signupCompleted}
+                                        onUnlock={() => {
+                                            posthog?.capture('scan_results_unlock_clicked', { page: config.slug });
+                                            setShowSignupModal(true);
+                                        }}
+                                    />
+                                </div>
+
                                 <div className="text-center">
                                     <Link
                                         href="/dashboard"
+                                        onClick={(e) => {
+                                            if (!signupCompleted) {
+                                                e.preventDefault();
+                                                setShowSignupModal(true);
+                                            }
+                                        }}
                                         className="inline-flex items-center gap-2 btn-primary px-8 py-3 rounded-xl font-semibold transition-all"
                                     >
-                                        Start Monitoring Free
+                                        Monitor These Links Free
                                         <ArrowRight className="h-5 w-5" />
                                     </Link>
                                 </div>
@@ -276,9 +293,9 @@ export default function PlatformCheckerPage({ config }: { config: PlatformConfig
                         </h2>
                         <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
                             {[
-                                { icon: <Shield className="h-6 w-6 text-violet-400" />, title: "99.9% Accurate", desc: "Advanced detection with real browser rendering" },
+                                { icon: <Shield className="h-6 w-6 text-violet-400" />, title: "Real Browser Checks", desc: "Falls back to a real browser when a site blocks simple requests" },
                                 { icon: <Clock className="h-6 w-6 text-indigo-400" />, title: "24/7 Monitoring", desc: "Hourly, daily, or weekly automated checks" },
-                                { icon: <Mail className="h-6 w-6 text-blue-400" />, title: "Instant Alerts", desc: "Email notification within 60 seconds" },
+                                { icon: <Mail className="h-6 w-6 text-blue-400" />, title: "Instant Alerts", desc: "Email as soon as a scan finds a problem" },
                                 { icon: <Zap className="h-6 w-6 text-yellow-400" />, title: "Free Plan", desc: "Monitor up to 10 links for free, forever" },
                             ].map((f, i) => (
                                 <div key={i} className="p-6 rounded-2xl bg-slate-900/50 border border-slate-800 hover:border-violet-500/30 transition-all">

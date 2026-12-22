@@ -11,15 +11,15 @@ interface FAQItem {
 const faqs: FAQItem[] = [
     {
         question: "How accurate is the monitoring?",
-        answer: "Our monitoring system checks your links multiple times per day using advanced detection algorithms. We verify HTTP status codes, detect redirects, and check product availability using Schema.org markup and platform-specific APIs. We maintain 99.9% accuracy in detecting broken links and out-of-stock items."
+        answer: "We check the HTTP status of every link, follow redirects, and read Amazon product pages to detect out-of-stock items. When a site blocks simple requests we retry with a real browser. If a link still can't be checked (for example, a bot wall), it is marked \"couldn't verify\" and re-checked on the next scan instead of being reported as broken — so you don't get false alarms."
     },
     {
         question: "What happens when a link breaks?",
-        answer: "You'll receive an instant email alert within 60 seconds of detection. The alert includes the broken link URL, the page it's on, and the error type (404, out-of-stock, etc.). You can then quickly update your content before losing any significant commissions."
+        answer: "As soon as a scheduled scan finds a problem, we email you. The alert includes the broken link URL, the page it's on, and the error type (404, out-of-stock, etc.), so you can update your content before you lose more commissions."
     },
     {
         question: "Can I monitor international affiliate programs?",
-        answer: "Absolutely! We support all major affiliate networks worldwide including Amazon (US, UK, DE, TR, etc.), Hepsiburada, Trendyol, ShareASale, CJ, ClickBank, and thousands more. If it's a link, we can monitor it."
+        answer: "Yes. We check any public URL, including Amazon marketplaces (US, UK, DE, TR and others), ShareASale, CJ, Impact, ClickBank, Hepsiburada and Trendyol links. Out-of-stock detection is currently available for Amazon product pages."
     },
     {
         question: "How often do you scan my links?",
@@ -27,7 +27,7 @@ const faqs: FAQItem[] = [
     },
     {
         question: "Is my data secure?",
-        answer: "Yes. We use enterprise-grade encryption, secure cloud infrastructure, and never store your page content. We only store the URLs you want monitored. We're GDPR compliant and follow industry best practices for data security."
+        answer: "All traffic is encrypted over HTTPS and your data is stored with established cloud providers. We store your account email, the URLs you monitor and the scan results — not your page content. See our Privacy Policy for the full list of processors and your rights under GDPR."
     },
     {
         question: "Do you store my website content?",

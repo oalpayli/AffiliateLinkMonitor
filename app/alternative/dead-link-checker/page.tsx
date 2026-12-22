@@ -1,15 +1,17 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Check, X, ArrowRight, Shield, Bell, Zap, DollarSign } from 'lucide-react';
+import { DEFAULT_OG_IMAGE } from '@/lib/seo';
 
 export const metadata: Metadata = {
-    title: 'Dead Link Checker Alternative — Affiliate-Specific Link Monitoring',
-    description: 'Dead Link Checker only finds 404s. Affiliate Link Monitor also detects out-of-stock products, ASIN changes, and invalid affiliate tags — with 60-second alerts. Free plan available.',
+    title: 'Dead Link Checker Alternative for Affiliate Links',
+    description: 'Dead Link Checker finds 404s. Affiliate Link Monitor also catches out-of-stock Amazon products and emails you automatically. Free plan available.',
     keywords: ['dead link checker alternative', 'dead link checker affiliate', 'affiliate link monitor vs dead link checker', 'broken link checker with out of stock detection'],
     alternates: { canonical: 'https://www.affiliatelinkmonitoring.com/alternative/dead-link-checker' },
     openGraph: {
+        images: [DEFAULT_OG_IMAGE],
         title: 'Dead Link Checker Alternative — Affiliate-Specific Link Monitoring',
-        description: 'Beyond 404s: detect out-of-stock products, ASIN changes, and expired tracking tags. Free plan available.',
+        description: 'Beyond 404s: detect out-of-stock and removed Amazon products, with automatic email alerts. Free plan available.',
         url: 'https://www.affiliatelinkmonitoring.com/alternative/dead-link-checker',
     },
 };
@@ -34,7 +36,7 @@ export default function DeadLinkCheckerAlternativePage() {
                             for Affiliate Marketers
                         </h1>
                         <p className="text-xl text-slate-400 mb-12 max-w-2xl mx-auto">
-                            Dead Link Checker is a generic tool that finds 404 errors. But most commission losses for affiliates come from out-of-stock products, ASIN changes, and expired tracking tags — which Dead Link Checker can&apos;t detect. We can.
+                            Dead Link Checker is a generic tool that finds 404 errors. But many commission losses for affiliates come from out-of-stock or removed products that still return a normal page — which Dead Link Checker can&apos;t detect. We can.
                         </p>
                     </div>
                 </section>
@@ -45,8 +47,8 @@ export default function DeadLinkCheckerAlternativePage() {
                         <div className="grid md:grid-cols-3 gap-6">
                             {[
                                 { icon: <DollarSign className="h-6 w-6 text-red-400" />, title: '404s Are Only Part of the Problem', desc: 'Dead Link Checker finds pages that return 404 errors. But Amazon out-of-stock pages return 200 OK — they look fine to a generic checker. We specifically detect the "Currently Unavailable" status that kills commissions.' },
-                                { icon: <Bell className="h-6 w-6 text-yellow-400" />, title: 'No Proactive Monitoring', desc: 'Dead Link Checker is an on-demand scanner you run manually. Affiliate Link Monitor runs automatically on your schedule — hourly, daily, or weekly — and emails you within 60 seconds when something breaks.' },
-                                { icon: <Zap className="h-6 w-6 text-violet-400" />, title: 'No Affiliate-Specific Intelligence', desc: 'Dead Link Checker has no understanding of ASIN changes, affiliate tag validity, or redirect chains specific to affiliate programs. We built our tool specifically for affiliate marketers.' },
+                                { icon: <Bell className="h-6 w-6 text-yellow-400" />, title: 'No Proactive Monitoring', desc: 'Dead Link Checker is an on-demand scanner you run manually. Affiliate Link Monitor runs automatically on your schedule — hourly, daily, or weekly — and emails you as soon as something breaks.' },
+                                { icon: <Zap className="h-6 w-6 text-violet-400" />, title: 'No Affiliate-Specific Intelligence', desc: 'Dead Link Checker does not read Amazon product pages, so it misses sold-out and removed products and redirects to dead listings. We built our tool specifically for affiliate marketers.' },
                             ].map((item, i) => (
                                 <div key={i} className="p-6 rounded-2xl bg-slate-900/50 border border-slate-800">
                                     <div className="mb-4 p-2 bg-slate-950/50 rounded-lg w-fit border border-slate-800">{item.icon}</div>
@@ -74,10 +76,10 @@ export default function DeadLinkCheckerAlternativePage() {
                                     {[
                                         { feature: '404 Broken Link Detection', us: true, them: true },
                                         { feature: 'Out-of-Stock Product Detection', us: true, them: false },
-                                        { feature: 'ASIN Change Detection', us: true, them: false },
+                                        { feature: 'Removed Product Detection', us: true, them: false },
                                         { feature: 'Affiliate Tag Validation', us: true, them: false },
                                         { feature: 'Automated 24/7 Monitoring', us: true, them: false },
-                                        { feature: '60-Second Email Alerts', us: true, them: false },
+                                        { feature: 'Automatic Email Alerts', us: true, them: false },
                                         { feature: 'Hourly Scan Option', us: true, them: false },
                                         { feature: 'Pinterest / Linktree Support', us: true, them: true },
                                         { feature: 'Price', usText: 'Free / $12/month', themText: 'Free (limited)' },
@@ -98,7 +100,7 @@ export default function DeadLinkCheckerAlternativePage() {
                         </div>
                         <div className="mt-6 p-4 bg-violet-500/10 border border-violet-500/20 rounded-xl text-center">
                             <p className="text-sm text-slate-300">
-                                <strong className="text-white">The bottom line:</strong> Dead Link Checker is useful for finding obvious 404 errors. But for affiliate marketers, the most costly link failures — out-of-stock products, ASIN changes, expired tags — are invisible to generic checkers. Affiliate Link Monitor was built specifically to catch them.
+                                <strong className="text-white">The bottom line:</strong> Dead Link Checker is useful for finding obvious 404 errors. But for affiliate marketers, the most costly link failures — out-of-stock and removed products — are invisible to generic checkers. Affiliate Link Monitor was built specifically to catch them.
                             </p>
                         </div>
                     </div>

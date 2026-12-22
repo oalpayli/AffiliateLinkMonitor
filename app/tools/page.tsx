@@ -1,11 +1,13 @@
 import Link from 'next/link';
-import { Wrench, Link as LinkIcon, AlertTriangle, Activity, DollarSign, Search, ShieldCheck } from 'lucide-react';
+import { Wrench, Link as LinkIcon, AlertTriangle, Activity, DollarSign } from 'lucide-react';
 import { Metadata } from 'next';
+import { DEFAULT_OG_IMAGE } from '@/lib/seo';
 
 export const metadata: Metadata = {
-    title: 'Free Affiliate Tools | LinkMonitor',
-    description: 'Free tools for affiliate marketers to check broken links, monitor health, and calculate revenue loss.',
+    title: 'Free Affiliate Link Tools',
+    description: 'Free tools for affiliate marketers: check broken links, scan a page\'s link health, and calculate the revenue broken links cost you.',
     openGraph: {
+        images: [DEFAULT_OG_IMAGE],
         title: 'Free Affiliate Tools | LinkMonitor',
         description: 'Free tools for affiliate marketers to check broken links, monitor health, and calculate revenue loss.',
         type: 'website',
@@ -46,18 +48,6 @@ const tools = [
         description: 'Calculate how much money you might be losing every month due to broken or unmonitored affiliate links.',
         href: '/tools/revenue-loss-calculator',
         icon: <DollarSign className="h-6 w-6 text-emerald-400" />
-    },
-    {
-        name: 'Affiliate Link Auditor',
-        description: 'Audit your entire post or page to extract and verify all your affiliate links at once.',
-        href: '/tools/affiliate-link-auditor',
-        icon: <ShieldCheck className="h-6 w-6 text-purple-400" />
-    },
-    {
-        name: 'Amazon ASIN Checker',
-        description: 'Instantly check any Amazon ASIN to verify its availability and discover mapping issues quickly.',
-        href: '/tools/amazon-asin-checker',
-        icon: <Search className="h-6 w-6 text-yellow-400" />
     }
 ];
 

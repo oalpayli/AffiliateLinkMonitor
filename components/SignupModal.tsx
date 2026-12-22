@@ -181,10 +181,10 @@ export default function SignupModal({ isOpen, onClose, onSuccess, scanContext = 
                         <Check className="h-6 w-6 text-violet-400" />
                     </div>
                     <h2 className="text-2xl font-bold mb-1 bg-clip-text text-transparent bg-gradient-to-r from-white to-slate-400">
-                        Scan Complete!
+                        Unlock your full report
                     </h2>
                     <p className="text-slate-400 text-sm">
-                        Sign up free to see your results & start monitoring
+                        Sign up free to see every link and get an email when one breaks
                     </p>
                 </div>
 
@@ -271,7 +271,7 @@ export default function SignupModal({ isOpen, onClose, onSuccess, scanContext = 
                                 Creating account...
                             </>
                         ) : (
-                            'See My Results — Free'
+                            'See All Results — Free'
                         )}
                     </button>
                 </form>

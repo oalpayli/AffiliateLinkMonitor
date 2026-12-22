@@ -1,12 +1,13 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowRight, ArrowLeft, AlertTriangle, CheckCircle2, Clock } from 'lucide-react';
+import { DEFAULT_OG_IMAGE } from '@/lib/seo';
 
 const BASE_URL = 'https://www.affiliatelinkmonitoring.com';
 
 export const metadata: Metadata = {
-    title: 'Why Your Affiliate Links Return 200 OK But You\'re Losing Commissions',
-    description: 'A "working" affiliate link and an "earning" affiliate link are not the same thing. Here are 4 failure modes standard link checkers completely miss — and how to catch them.',
+    title: 'Affiliate Links Return 200 OK but Earn Nothing? Here\'s Why',
+    description: 'A working affiliate link and an earning one are not the same. Four failure modes standard link checkers miss — and how to catch them.',
     keywords: [
         'affiliate link not broken but not earning',
         'amazon tracking tag invalid',
@@ -16,6 +17,7 @@ export const metadata: Metadata = {
         canonical: `${BASE_URL}/blog/affiliate-link-200-ok-but-no-commission`,
     },
     openGraph: {
+        images: [DEFAULT_OG_IMAGE],
         title: 'Why Your Affiliate Links Return 200 OK But You\'re Losing Commissions',
         description: 'A "working" affiliate link and an "earning" affiliate link are not the same thing. Here are 4 failure modes standard link checkers completely miss.',
         type: 'article',
@@ -32,10 +34,9 @@ const articleSchema = {
     datePublished: '2026-03-30',
     dateModified: '2026-03-30',
     author: {
-        '@type': 'Person',
-        name: 'Alex Miller',
-        url: `${BASE_URL}/about/alex`,
-        sameAs: 'https://www.linkedin.com/in/alex-miller-affiliatemarketing',
+        '@type': 'Organization',
+        name: 'Affiliate Link Monitoring Team',
+        url: 'https://www.affiliatelinkmonitoring.com/about',
     },
     publisher: {
         '@type': 'Organization',
@@ -235,7 +236,7 @@ export default function LinkHygienePage() {
                                     <li>A URL returns an unexpected status change</li>
                                     <li>A redirect changes to an unexpected destination</li>
                                 </ul>
-                                <p className="text-sm text-slate-300">The 60-second alert window means you know within the hour when a top-performing link stops performing — not in the quarterly audit you remember to run, but immediately.</p>
+                                <p className="text-sm text-slate-300">Hourly checks mean you know within the hour when a top-performing link stops performing — not in the quarterly audit you remember to run, but immediately.</p>
                             </div>
 
                             <h2 className="text-2xl font-bold pt-4">A Practical Priority Order for Auditing</h2>
@@ -283,7 +284,7 @@ export default function LinkHygienePage() {
 
                         {/* Author */}
                         <p className="mt-12 text-sm text-slate-500 text-center">
-                            By <span className="text-slate-400">Alex Miller</span> — Affiliate marketing strategist focused on Amazon Associates and link health for niche content sites.
+                            By the <span className="text-slate-400">Affiliate Link Monitoring Team</span>.
                         </p>
                     </div>
                 </article>

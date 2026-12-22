@@ -1,13 +1,13 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowLeft, ArrowRight, AlertTriangle, CheckCircle2, Clock, Shield, XCircle } from 'lucide-react';
+import { DEFAULT_OG_IMAGE } from '@/lib/seo';
 
 const BASE_URL = 'https://www.affiliatelinkmonitoring.com';
 
 export const metadata: Metadata = {
-    title: 'Does Cloaking Affiliate Links Affect SEO? Google\'s Official Position (2026)',
-    description:
-        'Does link cloaking hurt your SEO? Learn Google\'s official stance on cloaked affiliate links, the rel=sponsored tag, and best practices for affiliate link management in 2026.',
+    title: 'Does Cloaking Affiliate Links Hurt SEO? Google\'s View',
+    description: 'Does link cloaking hurt SEO? Google\'s stance on cloaked affiliate links, the rel=sponsored attribute, and best practices for affiliate links.',
     keywords: [
         'does cloaking affiliate links affect seo',
         'affiliate link cloaking seo',
@@ -22,6 +22,7 @@ export const metadata: Metadata = {
         canonical: `${BASE_URL}/blog/does-cloaking-affiliate-links-affect-seo`,
     },
     openGraph: {
+        images: [DEFAULT_OG_IMAGE],
         title: 'Does Cloaking Affiliate Links Affect SEO? Google\'s Official Position (2026)',
         description: 'Google\'s official stance on cloaked affiliate links and rel=sponsored — what every affiliate marketer needs to know.',
         type: 'article',
@@ -38,10 +39,9 @@ const articleSchema = {
     datePublished: '2026-03-05',
     dateModified: '2026-03-05',
     author: {
-        '@type': 'Person',
-        name: 'Alex Miller',
-        url: `${BASE_URL}/about/alex`,
-        sameAs: 'https://www.linkedin.com/in/alex-miller-affiliatemarketing',
+        '@type': 'Organization',
+        name: 'Affiliate Link Monitoring Team',
+        url: 'https://www.affiliatelinkmonitoring.com/about',
     },
     publisher: {
         '@type': 'Organization',
@@ -83,7 +83,7 @@ export default function CloakingAffiliateSEOPage() {
                                 <span>•</span>
                                 <span>March 5, 2026</span>
                                 <span>•</span>
-                                <Link href="/about/alex" className="text-violet-400 hover:text-violet-300 transition-colors">By Alex Miller</Link>
+                                <Link href="/about" className="text-violet-400 hover:text-violet-300 transition-colors">By the Affiliate Link Monitoring Team</Link>
                             </div>
                             <h1 className="text-3xl md:text-5xl font-bold leading-tight mb-6">
                                 Does Cloaking Affiliate Links Affect SEO? Google&apos;s Official Position (2026)

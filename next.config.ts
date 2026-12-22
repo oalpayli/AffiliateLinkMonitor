@@ -23,6 +23,11 @@ const nextConfig: NextConfig = {
         permanent: true,
       },
       {
+        source: '/about/alex',
+        destination: '/about',
+        permanent: true,
+      },
+      {
         source: '/pinterest-link-monitor',
         destination: '/tools/pinterest-link-monitor',
         permanent: true,

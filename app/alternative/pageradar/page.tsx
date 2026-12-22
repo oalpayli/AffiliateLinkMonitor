@@ -1,11 +1,11 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Check, X, ArrowRight, Shield, DollarSign, Zap, Globe, Lightbulb } from 'lucide-react';
+import { DEFAULT_OG_IMAGE } from '@/lib/seo';
 
 export const metadata: Metadata = {
-    title: 'Pageradar Alternative — Free Affiliate Link Monitoring Without the Price Tag (2026)',
-    description:
-        'Looking for a Pageradar alternative? Affiliate Link Monitor offers broken link detection and out-of-stock alerts starting free — vs Pageradar at $39/month. Compare features, pricing, and find the right fit.',
+    title: 'Pageradar Alternative — Free Affiliate Link Monitoring',
+    description: 'A Pageradar alternative with broken link and out-of-stock detection, starting free instead of $39/month. Compare features and pricing.',
     keywords: [
         'pageradar alternative',
         'pageradar alternative free',
@@ -20,6 +20,7 @@ export const metadata: Metadata = {
         canonical: 'https://www.affiliatelinkmonitoring.com/alternative/pageradar',
     },
     openGraph: {
+        images: [DEFAULT_OG_IMAGE],
         title: 'Pageradar Alternative — Free Affiliate Link Monitoring (2026)',
         description:
             'Free plan available. $12/month Pro. Detect broken links and out-of-stock products without Pageradar\'s $39/month starting price.',

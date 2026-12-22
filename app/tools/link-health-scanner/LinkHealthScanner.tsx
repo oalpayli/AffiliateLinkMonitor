@@ -6,6 +6,7 @@ import { ArrowRight, Loader2, CheckCircle2, XCircle, AlertCircle, Zap, Search, S
 import { usePostHog } from 'posthog-js/react';
 import UpgradeDialog from '@/components/UpgradeDialog';
 import SignupModal, { getPendingScanResults } from '@/components/SignupModal';
+import LinkPreviewList, { countLinkStatuses } from '@/components/LinkPreviewList';
 
 interface LinkResult {
     href: string;
@@ -74,7 +75,10 @@ export default function LinkHealthScanner() {
             const data = await res.json();
             setScannedUrl(data.url || scanUrl);
             setLinks(data.links || []);
-            setShowSignupModal(true);
+            posthog?.capture('health_scanner_completed', {
+                total_links: (data.links || []).length,
+                page: 'link-health-scanner',
+            });
         } catch {
             setError('Scan failed. Please enter a valid URL.');
         } finally {
@@ -82,11 +86,9 @@ export default function LinkHealthScanner() {
         }
     };
 
-    const totalLinks = links.length;
-    const brokenLinks = links.filter(l => l.status === 'broken').length;
-    const oosLinks = links.filter(l => l.stockStatus === 'out_of_stock').length;
-    const healthyLinks = totalLinks - brokenLinks;
-    const healthScore = totalLinks > 0 ? Math.round((healthyLinks / totalLinks) * 100) : 0;
+    const { total: totalLinks, broken: brokenLinks, outOfStock: oosLinks, healthy: healthyLinks, unverified } = countLinkStatuses(links);
+    const verifiedLinks = totalLinks - unverified;
+    const healthScore = verifiedLinks > 0 ? Math.round((healthyLinks / verifiedLinks) * 100) : 0;
 
     return (
         <div className="min-h-screen bg-[#020617] text-white overflow-hidden font-sans">
@@ -179,17 +181,13 @@ export default function LinkHealthScanner() {
                     onSuccess={() => {
                         setShowSignupModal(false);
                         setSignupCompleted(true);
-                        posthog?.capture('health_scanner_completed', {
-                            total_links: links.length,
-                            page: 'link-health-scanner',
-                        });
                     }}
                     scanContext="link-health-scanner"
                     pendingScanData={{ source: 'link-health-scanner', result: { links, scannedUrl } }}
                 />
 
-                {/* Results — only after signup */}
-                {links.length > 0 && signupCompleted && (
+                {/* Results — summary is public; full list unlocks with signup */}
+                {links.length > 0 && (
                     <section className="pb-16">
                         <div className="container mx-auto px-4 max-w-3xl">
                             <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-8 backdrop-blur-sm">
@@ -222,22 +220,17 @@ export default function LinkHealthScanner() {
                                     </div>
                                 </div>
 
-                                {/* Full Link List */}
+                                {/* Link List — first links public, full list unlocks with signup */}
                                 <h3 className="text-lg font-semibold mb-4">Link Details</h3>
-                                <div className="space-y-2 mb-4">
-                                    {links.map((link, i) => (
-                                        <div key={i} className="flex items-center gap-3 p-3 bg-slate-950/50 rounded-lg border border-slate-800">
-                                            {link.status === 'broken' ? (
-                                                <XCircle className="h-5 w-5 text-red-400 flex-shrink-0" />
-                                            ) : (
-                                                <CheckCircle2 className="h-5 w-5 text-emerald-400 flex-shrink-0" />
-                                            )}
-                                            <span className="text-sm text-slate-300 truncate flex-1">{link.href}</span>
-                                            <span className={`text-xs font-mono px-2 py-0.5 rounded ${link.status === 'broken' ? 'bg-red-500/10 text-red-400' : 'bg-emerald-500/10 text-emerald-400'}`}>
-                                                {link.statusCode || (link.status === 'broken' ? 'ERR' : 'OK')}
-                                            </span>
-                                        </div>
-                                    ))}
+                                <div className="mb-4">
+                                    <LinkPreviewList
+                                        links={links}
+                                        unlocked={signupCompleted}
+                                        onUnlock={() => {
+                                            posthog?.capture('scan_results_unlock_clicked', { page: 'link-health-scanner' });
+                                            setShowSignupModal(true);
+                                        }}
+                                    />
                                 </div>
                             </div>
                         </div>

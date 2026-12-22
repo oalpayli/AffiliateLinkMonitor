@@ -1,13 +1,13 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowLeft, ArrowRight, CheckCircle2, XCircle, AlertTriangle, Clock, ExternalLink } from 'lucide-react';
+import { DEFAULT_OG_IMAGE } from '@/lib/seo';
 
 const BASE_URL = 'https://www.affiliatelinkmonitoring.com';
 
 export const metadata: Metadata = {
-    title: 'Can You Use Affiliate Links on Pinterest? Rules & Best Practices 2026',
-    description:
-        'Learn Pinterest\'s official affiliate link policy for 2026. Which affiliate links are allowed, what disclosures are required, and how to protect your Pinterest affiliate income.',
+    title: 'Affiliate Links on Pinterest: Rules & Best Practices',
+    description: 'Pinterest\'s affiliate link policy explained: which links are allowed, what disclosures you need, and how to protect your Pinterest affiliate income.',
     keywords: [
         'affiliate links on pinterest',
         'pinterest affiliate marketing 2026',
@@ -20,6 +20,7 @@ export const metadata: Metadata = {
         canonical: `${BASE_URL}/blog/affiliate-links-on-pinterest`,
     },
     openGraph: {
+        images: [DEFAULT_OG_IMAGE],
         title: 'Can You Use Affiliate Links on Pinterest? Rules & Best Practices 2026',
         description: 'Pinterest\'s official affiliate link policy explained — what\'s allowed, what\'s not, and how to maximize your Pinterest affiliate income.',
         type: 'article',
@@ -36,10 +37,9 @@ const articleSchema = {
     datePublished: '2026-03-05',
     dateModified: '2026-03-05',
     author: {
-        '@type': 'Person',
-        name: 'Alex Miller',
-        url: `${BASE_URL}/about/alex`,
-        sameAs: 'https://www.linkedin.com/in/alex-miller-affiliatemarketing',
+        '@type': 'Organization',
+        name: 'Affiliate Link Monitoring Team',
+        url: 'https://www.affiliatelinkmonitoring.com/about',
     },
     publisher: {
         '@type': 'Organization',
@@ -89,7 +89,7 @@ export default function PinterestAffiliatePage() {
                                 <span>•</span>
                                 <span>March 5, 2026</span>
                                 <span>•</span>
-                                <Link href="/about/alex" className="text-violet-400 hover:text-violet-300 transition-colors">By Alex Miller</Link>
+                                <Link href="/about" className="text-violet-400 hover:text-violet-300 transition-colors">By the Affiliate Link Monitoring Team</Link>
                             </div>
                             <h1 className="text-3xl md:text-5xl font-bold leading-tight mb-6">
                                 Can You Use Affiliate Links on Pinterest? Rules &amp; Best Practices 2026

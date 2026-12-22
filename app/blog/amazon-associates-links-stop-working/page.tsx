@@ -1,11 +1,11 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowRight, ArrowLeft, AlertTriangle, CheckCircle2, XCircle, Clock } from 'lucide-react';
+import { DEFAULT_OG_IMAGE } from '@/lib/seo';
 
 export const metadata: Metadata = {
-    title: 'Why Amazon Associates Links Stop Working (and How to Fix Them)',
-    description:
-        'Discover the top 7 reasons your Amazon affiliate links break. Learn practical solutions to fix broken Amazon Associates links and protect your commissions.',
+    title: 'Why Amazon Associates Links Stop Working (and Fixes)',
+    description: 'The top 7 reasons Amazon affiliate links break, with practical fixes to restore broken Amazon Associates links and protect your commissions.',
     keywords: [
         'amazon associates links not working',
         'broken amazon affiliate links',
@@ -18,6 +18,7 @@ export const metadata: Metadata = {
         canonical: 'https://www.affiliatelinkmonitoring.com/blog/amazon-associates-links-stop-working',
     },
     openGraph: {
+        images: [DEFAULT_OG_IMAGE],
         title: 'Why Amazon Associates Links Stop Working (and How to Fix Them)',
         description: 'The 7 most common reasons Amazon affiliate links break and step-by-step fixes for each.',
         type: 'article',
@@ -36,10 +37,9 @@ const articleSchema = {
     datePublished: '2026-02-15',
     dateModified: '2026-03-05',
     author: {
-        '@type': 'Person',
-        name: 'Alex Miller',
-        url: `${BASE_URL}/about/alex`,
-        sameAs: 'https://www.linkedin.com/in/alex-miller-affiliatemarketing',
+        '@type': 'Organization',
+        name: 'Affiliate Link Monitoring Team',
+        url: 'https://www.affiliatelinkmonitoring.com/about',
     },
     publisher: {
         '@type': 'Organization',
@@ -212,7 +212,7 @@ export default function AmazonAssociatesLinksPage() {
                                             <li>• Checks hourly or daily</li>
                                             <li>• Catches every broken link</li>
                                             <li>• Detects out-of-stock items</li>
-                                            <li>• Email alerts within 60 seconds</li>
+                                            <li>• Email alert as soon as a scan finds a problem</li>
                                         </ul>
                                     </div>
                                 </div>
@@ -271,10 +271,9 @@ export default function AmazonAssociatesLinksPage() {
                         datePublished: '2026-02-15',
                         dateModified: '2026-03-03',
                         author: {
-                            '@type': 'Person',
-                            name: 'Alex Miller',
-                            url: 'https://www.affiliatelinkmonitoring.com/about/alex',
-                            sameAs: 'https://www.linkedin.com/in/alex-miller-affiliatemarketing',
+                            '@type': 'Organization',
+                            name: 'Affiliate Link Monitoring Team',
+                            url: 'https://www.affiliatelinkmonitoring.com/about',
                         },
                         publisher: {
                             '@type': 'Organization',

@@ -1,16 +1,11 @@
 import Link from "next/link";
-import Image from "next/image";
 import { Suspense } from "react";
-import { ArrowRight, Activity, Zap, TrendingUp, Globe, Mail, Target, BarChart3, AlertCircle, Check } from "lucide-react";
+import { Activity, Zap, Globe, Mail, Target, BarChart3, AlertCircle, Check, Clock, KeyRound } from "lucide-react";
 import type { Metadata } from "next";
-import Testimonials from '@/components/Testimonials';
-import TrustSignals from '@/components/TrustSignals';
 import FAQ from '@/components/FAQ';
-import Team from '@/components/Team';
-import ServiceAreas from '@/components/ServiceAreas';
-import LeadMagnet from '@/components/LeadMagnet';
 import HomeScanBox from '@/components/HomeScanBox';
 import TrackableLink from '@/components/TrackableLink';
+import { DEFAULT_OG_IMAGE } from '@/lib/seo';
 
 const BASE_URL = "https://www.affiliatelinkmonitoring.com";
 
@@ -19,6 +14,7 @@ export const metadata: Metadata = {
         canonical: BASE_URL,
     },
     openGraph: {
+        images: [DEFAULT_OG_IMAGE],
         url: BASE_URL,
     },
 };
@@ -35,9 +31,9 @@ const softwareAppSchema = {
     url: BASE_URL,
     image: `${BASE_URL}/logo.png`,
     description:
-        "24/7 affiliate link monitoring tool that detects broken links and out-of-stock products. Get instant email alerts when your affiliate links break.",
+        "Affiliate link monitoring for blogs, Linktree, Pinterest and YouTube. Checks every link as often as hourly and emails you when one breaks or an Amazon product goes out of stock.",
     featureList:
-        "24/7 automated link monitoring, broken link detection, out-of-stock product alerts, instant email notifications, Amazon link monitoring, Linktree link monitoring, Pinterest link monitoring, international link support, 60-second scan frequency, bulk import",
+        "24/7 automated link monitoring, broken link detection, out-of-stock product alerts, email alerts, Amazon link monitoring, Linktree link monitoring, Pinterest link monitoring, YouTube description link monitoring, international Amazon marketplaces, hourly scan frequency, bulk import",
     offers: [
         {
             "@type": "Offer",
@@ -64,36 +60,6 @@ const softwareAppSchema = {
             url: `${BASE_URL}/dashboard`,
         },
     ],
-    aggregateRating: {
-        "@type": "AggregateRating",
-        ratingValue: "4.8",
-        ratingCount: "120",
-        bestRating: "5",
-        worstRating: "1",
-    },
-    review: [
-        {
-            "@type": "Review",
-            reviewRating: { "@type": "Rating", ratingValue: "5", bestRating: "5" },
-            author: { "@type": "Person", name: "Sarah Mitchell" },
-            reviewBody:
-                "Found 14 broken Amazon links in my first scan! Would've lost hundreds in commissions if I hadn't caught them. This tool pays for itself immediately.",
-        },
-        {
-            "@type": "Review",
-            reviewRating: { "@type": "Rating", ratingValue: "5", bestRating: "5" },
-            author: { "@type": "Person", name: "Marcus Chen" },
-            reviewBody:
-                "I was manually checking links every week. Now I just get an email when something breaks. Saved me 5+ hours per month and never miss a broken link again.",
-        },
-        {
-            "@type": "Review",
-            reviewRating: { "@type": "Rating", ratingValue: "5", bestRating: "5" },
-            author: { "@type": "Person", name: "Jessica Torres" },
-            reviewBody:
-                "The out-of-stock detection is a game-changer. I update my content immediately and my audience trusts me more. My CTR increased by 23% since using this.",
-        },
-    ],
     potentialAction: {
         "@type": "RegisterAction",
         target: `${BASE_URL}/dashboard`,
@@ -115,7 +81,7 @@ const webPageSchema = {
     about: { "@id": `${BASE_URL}/#app` },
     publisher: { "@id": `${BASE_URL}/#organization` },
     inLanguage: "en-US",
-    dateModified: "2026-03-05",
+    dateModified: "2026-12-22",
 };
 
 export default function LandingPage() {
@@ -140,7 +106,7 @@ export default function LandingPage() {
             <div className="relative z-10">
 
                 {/* Hero Section */}
-                <section className="min-h-screen flex flex-col justify-center pt-20 pb-32 relative">
+                <section className="flex flex-col justify-center pt-28 pb-20 relative">
                     <div className="container mx-auto px-4 md:px-6 z-20">
                         <div className="max-w-4xl mx-auto text-center relative z-20">
                             
@@ -160,12 +126,12 @@ export default function LandingPage() {
                             </div>
 
                             <h1 className="text-5xl md:text-7xl font-bold tracking-tight mb-6 leading-[1.1]">
-                                24/7 Affiliate Link Monitoring <br className="hidden md:block" />
-                                <span className="text-transparent bg-clip-text bg-gradient-to-r from-violet-400 to-indigo-400">for Content Creators Worldwide</span>
+                                Affiliate Link Monitoring <br className="hidden md:block" />
+                                <span className="text-transparent bg-clip-text bg-gradient-to-r from-violet-400 to-indigo-400">for Blogs, Linktree, Pinterest &amp; YouTube</span>
                             </h1>
 
                             <p className="text-xl md:text-2xl text-slate-400 mb-12 max-w-3xl mx-auto">
-                                Never lose commissions to broken links &amp; out-of-stock products again. We monitor 24/7 and alert you instantly.
+                                We check every link on your pages as often as every hour, catch 404s and out-of-stock Amazon products, and email you when something breaks. No WordPress plugin or Amazon API key needed.
                             </p>
 
                             {/* Interactive scan box — client component */}
@@ -179,108 +145,35 @@ export default function LandingPage() {
                                 <HomeScanBox />
                             </Suspense>
 
-                            {/* Social Proof */}
-                            <div className="flex items-center justify-center gap-2 mb-3">
-                                <div className="flex -space-x-2">
-                                    <Image
-                                        src="/avatars/user1.png"
-                                        alt="Affiliate marketer using Affiliate Link Monitor"
-                                        width={28}
-                                        height={28}
-                                        className="w-7 h-7 rounded-full border-2 border-slate-950 object-cover"
-                                    />
-                                    <Image
-                                        src="/avatars/user2.png"
-                                        alt="Affiliate marketer using Affiliate Link Monitor"
-                                        width={28}
-                                        height={28}
-                                        className="w-7 h-7 rounded-full border-2 border-slate-950 object-cover"
-                                    />
-                                    <Image
-                                        src="/avatars/user3.png"
-                                        alt="Affiliate marketer using Affiliate Link Monitor"
-                                        width={28}
-                                        height={28}
-                                        className="w-7 h-7 rounded-full border-2 border-slate-950 object-cover"
-                                    />
-                                </div>
-                                <p className="text-xs text-slate-400">
-                                    <span className="text-white font-semibold">1,200+</span> creators monitoring links
-                                </p>
-                            </div>
-
                             <p className="text-sm text-slate-400 mb-8">
                                 No credit card required • 10 monitors free • Setup in 30 seconds
                             </p>
 
-                            {/* Trust Signals */}
-                            <div className="mt-8">
-                                <TrustSignals />
-                            </div>
                         </div>
                     </div>
                 </section>
-
-                {/* Problem Section */}
-                <section className="py-24 relative">
-                    <div className="container mx-auto px-4 max-w-5xl">
-                        <h2 className="text-3xl md:text-4xl font-bold text-center mb-16">Did you know?</h2>
-                        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
-                            <StatCard
-                                stat="15%"
-                                description="of affiliate links break within 6 months"
-                            />
-                            <StatCard
-                                stat="404"
-                                description="Amazon changes product URLs without warning"
-                            />
-                            <StatCard
-                                stat="100%"
-                                description="checks any link on any page — with Amazon stock detection"
-                            />
-                            <StatCard
-                                stat="$$$"
-                                description="1 broken link = dozens of lost sales per month"
-                            />
-                        </div>
-
-                        <div className="mt-16 bg-gradient-to-br from-violet-900/40 to-slate-900 border border-violet-500/20 rounded-3xl p-8 md:p-12 text-center max-w-4xl mx-auto shadow-2xl relative overflow-hidden">
-                            <div className="absolute top-0 right-0 w-32 h-32 bg-violet-500/10 rounded-bl-full blur-2xl"></div>
-                            <h3 className="text-2xl md:text-3xl font-bold text-white mb-4">How much money are you silently losing?</h3>
-                            <p className="text-lg text-slate-400 mb-8 max-w-2xl mx-auto">
-                                Every out-of-stock product and broken link directly impacts your bottom line. Use our free calculator to see your true monthly revenue loss.
-                            </p>
-                            <Link href="/tools/revenue-loss-calculator" className="btn-primary inline-flex items-center justify-center gap-2 px-8 py-4 rounded-xl font-bold shadow-lg shadow-violet-500/25 transition-all">
-                                <Activity className="h-5 w-5" /> Calculate Your Loss Now
-                            </Link>
-                        </div>
-                    </div>
-                </section>
-
-                {/* Lead Magnet */}
-                <LeadMagnet />
 
                 {/* How It Works */}
-                <section className="py-24 relative bg-slate-950/50">
+                <section className="py-20 relative bg-slate-950/50">
                     <div className="container mx-auto px-4 max-w-6xl">
-                        <h2 className="text-3xl md:text-4xl font-bold text-center mb-16">How it works</h2>
+                        <h2 className="text-3xl md:text-4xl font-bold text-center mb-14">How it works</h2>
                         <div className="grid md:grid-cols-3 gap-12">
                             <StepCard
                                 number="1"
-                                title="Paste Your URL"
-                                description="Add pages you want monitored in seconds"
+                                title="Add a page"
+                                description="A blog post, Linktree, Pinterest board or YouTube video — one page is one monitor."
                                 icon={<Globe className="h-8 w-8 text-violet-400" />}
                             />
                             <StepCard
                                 number="2"
-                                title="We Monitor 24/7"
-                                description="Our bots check every link hourly or daily"
+                                title="We check every link on it"
+                                description="Hourly, daily or weekly, with a real-browser fallback for sites that block simple requests."
                                 icon={<Activity className="h-8 w-8 text-indigo-400" />}
                             />
                             <StepCard
                                 number="3"
-                                title="Get Instant Alerts"
-                                description="Email alert when something breaks"
+                                title="Get an email when one breaks"
+                                description="The alert lists the broken or out-of-stock link and the page it's on."
                                 icon={<Zap className="h-8 w-8 text-yellow-400" />}
                             />
                         </div>
@@ -288,52 +181,53 @@ export default function LandingPage() {
                 </section>
 
                 {/* Features Grid */}
-                <section className="py-24 relative">
+                <section className="py-20 relative">
                     <div className="container mx-auto px-4 max-w-7xl">
-                        <h2 className="text-3xl md:text-4xl font-bold text-center mb-16">Everything you need to protect your income</h2>
+                        <h2 className="text-3xl md:text-4xl font-bold text-center mb-14">Built for creators, not just WordPress sites</h2>
                         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
                             <FeatureCard
-                                title="Never manually check again"
-                                description="Automated hourly or daily scans run in the background while you sleep."
-                                icon={<Activity className="h-6 w-6 text-violet-400" />}
+                                title="Checks as often as every hour"
+                                description="Most link checkers run once a day. Pro monitors can run hourly, so a dead link costs you hours, not days."
+                                icon={<Clock className="h-6 w-6 text-violet-400" />}
                             />
                             <FeatureCard
-                                title="Finds 404s & Out-of-Stock"
-                                description="Advanced detection catches broken links and sold-out products."
-                                icon={<AlertCircle className="h-6 w-6 text-red-400" />}
-                            />
-                            <FeatureCard
-                                title="Get notified within 60 seconds"
-                                description="Email alerts arrive instantly when a link status changes."
-                                icon={<Mail className="h-6 w-6 text-blue-400" />}
-                            />
-                            <FeatureCard
-                                title="Auto-detects affiliate links"
-                                description="Finds Amazon, Linktree, and any affiliate link on your page automatically."
+                                title="Works where plugins can't"
+                                description="Linktree, Pinterest pins, YouTube descriptions and any website — no plugin to install."
                                 icon={<Target className="h-6 w-6 text-emerald-400" />}
                             />
                             <FeatureCard
-                                title="Broken links hurt rankings"
-                                description="We prevent SEO damage by catching issues before Google does."
-                                icon={<TrendingUp className="h-6 w-6 text-indigo-400" />}
+                                title="No Amazon API key"
+                                description="Out-of-stock and dead Amazon products are detected from the product page itself."
+                                icon={<KeyRound className="h-6 w-6 text-yellow-400" />}
                             />
                             <FeatureCard
-                                title="Track all monitors in one view"
-                                description="Dead-simple dashboard shows status at a glance."
+                                title="Finds 404s & out-of-stock"
+                                description="Broken links, removed products and sold-out Amazon listings across US, UK, DE and other marketplaces."
+                                icon={<AlertCircle className="h-6 w-6 text-red-400" />}
+                            />
+                            <FeatureCard
+                                title="No false alarms from bot walls"
+                                description="If a site blocks our checker, the link is marked “couldn't verify” and re-checked — not reported as broken."
+                                icon={<Mail className="h-6 w-6 text-blue-400" />}
+                            />
+                            <FeatureCard
+                                title="All pages in one dashboard"
+                                description="See every monitored page and its link health at a glance."
                                 icon={<BarChart3 className="h-6 w-6 text-violet-400" />}
                             />
                         </div>
+
+                        <div className="mt-14 bg-gradient-to-br from-violet-900/40 to-slate-900 border border-violet-500/20 rounded-3xl p-8 md:p-10 text-center max-w-4xl mx-auto relative overflow-hidden">
+                            <h3 className="text-2xl md:text-3xl font-bold text-white mb-4">How much is a broken link costing you?</h3>
+                            <p className="text-lg text-slate-400 mb-8 max-w-2xl mx-auto">
+                                Plug in your traffic and conversion rate to estimate the monthly commission you lose to broken and out-of-stock links.
+                            </p>
+                            <Link href="/tools/revenue-loss-calculator" className="btn-primary inline-flex items-center justify-center gap-2 px-8 py-4 rounded-xl font-bold shadow-lg shadow-violet-500/25 transition-all">
+                                <Activity className="h-5 w-5" /> Open the Revenue Loss Calculator
+                            </Link>
+                        </div>
                     </div>
                 </section>
-
-                {/* Testimonials */}
-                <Testimonials />
-
-                {/* Service Areas */}
-                <ServiceAreas />
-
-                {/* Team */}
-                <Team />
 
                 {/* FAQ */}
                 <FAQ />
@@ -386,11 +280,14 @@ export default function LandingPage() {
                 </section>
 
                 {/* Pricing */}
-                <section className="py-24 relative bg-slate-950/50">
+                <section className="py-20 relative bg-slate-950/50">
                     <div className="container mx-auto px-4 max-w-5xl">
-                        <div className="text-center mb-16">
+                        <div className="text-center mb-14">
                             <h2 className="text-3xl md:text-4xl font-bold mb-4">Simple, transparent pricing</h2>
                             <p className="text-slate-400 text-lg">Start free. No credit card required. Upgrade when you grow.</p>
+                            <p className="text-slate-400 text-sm mt-3 max-w-2xl mx-auto">
+                                <strong className="text-slate-300">1 monitor = 1 page</strong> (a blog post, Linktree, Pinterest board or YouTube video). Every link on that page is checked — there is no per-link limit.
+                            </p>
                         </div>
                         <div className="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
                             <PricingCard
@@ -398,7 +295,7 @@ export default function LandingPage() {
                                 price="$0"
                                 period="forever"
                                 features={[
-                                    "10 monitors",
+                                    "10 monitors (pages)",
                                     "5 one-time scans per day",
                                     "Daily or Weekly scans",
                                     "Email alerts"
@@ -411,7 +308,7 @@ export default function LandingPage() {
                                 price="$12"
                                 period="per month"
                                 features={[
-                                    "60 monitors",
+                                    "60 monitors (pages)",
                                     "Unlimited scans",
                                     "Hourly, Daily, or Weekly scans",
                                     "Email alerts",
@@ -426,15 +323,6 @@ export default function LandingPage() {
                 </section>
 
             </div>
-        </div>
-    );
-}
-
-function StatCard({ stat, description }: { stat: string, description: string }) {
-    return (
-        <div className="p-6 rounded-2xl bg-slate-900/50 border border-slate-800 hover:border-violet-500/30 transition-all">
-            <div className="text-4xl font-bold text-violet-400 mb-3">{stat}</div>
-            <p className="text-slate-400 text-sm leading-relaxed">{description}</p>
         </div>
     );
 }

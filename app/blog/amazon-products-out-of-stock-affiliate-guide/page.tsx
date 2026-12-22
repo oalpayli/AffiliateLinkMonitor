@@ -1,13 +1,13 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowLeft, ArrowRight, CheckCircle2, Clock, TrendingDown } from 'lucide-react';
+import { DEFAULT_OG_IMAGE } from '@/lib/seo';
 
 const BASE_URL = 'https://www.affiliatelinkmonitoring.com';
 
 export const metadata: Metadata = {
-    title: 'Amazon Products Out of Stock: A Complete Guide for Affiliates',
-    description:
-        'What happens to your affiliate commissions when Amazon products go out of stock? Learn the difference between out-of-stock and unavailable, how long it lasts, and how to protect your income.',
+    title: 'Amazon Out of Stock: A Complete Guide for Affiliates',
+    description: 'What happens to commissions when Amazon products go out of stock, how it differs from unavailable, how long it lasts and how to protect income.',
     keywords: [
         'amazon out of stock affiliate',
         'amazon product unavailable commissions',
@@ -20,6 +20,7 @@ export const metadata: Metadata = {
         canonical: `${BASE_URL}/blog/amazon-products-out-of-stock-affiliate-guide`,
     },
     openGraph: {
+        images: [DEFAULT_OG_IMAGE],
         title: 'Amazon Products Out of Stock: A Complete Guide for Affiliates',
         description: 'What happens to your affiliate commissions when Amazon products go out of stock? Complete guide for Amazon Associates.',
         type: 'article',
@@ -36,10 +37,9 @@ const articleSchema = {
     datePublished: '2026-03-05',
     dateModified: '2026-03-05',
     author: {
-        '@type': 'Person',
-        name: 'Alex Miller',
-        url: `${BASE_URL}/about/alex`,
-        sameAs: 'https://www.linkedin.com/in/alex-miller-affiliatemarketing',
+        '@type': 'Organization',
+        name: 'Affiliate Link Monitoring Team',
+        url: 'https://www.affiliatelinkmonitoring.com/about',
     },
     publisher: {
         '@type': 'Organization',
@@ -81,7 +81,7 @@ export default function AmazonOutOfStockPage() {
                                 <span>•</span>
                                 <span>March 5, 2026</span>
                                 <span>•</span>
-                                <Link href="/about/alex" className="text-violet-400 hover:text-violet-300 transition-colors">By Alex Miller</Link>
+                                <Link href="/about" className="text-violet-400 hover:text-violet-300 transition-colors">By the Affiliate Link Monitoring Team</Link>
                             </div>
                             <h1 className="text-3xl md:text-5xl font-bold leading-tight mb-6">
                                 Amazon Products Out of Stock: A Complete Guide for Affiliates

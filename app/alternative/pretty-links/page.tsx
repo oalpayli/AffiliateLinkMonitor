@@ -1,13 +1,15 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Check, X, ArrowRight, Shield, Monitor, Bell, Globe } from 'lucide-react';
+import { DEFAULT_OG_IMAGE } from '@/lib/seo';
 
 export const metadata: Metadata = {
-    title: 'Pretty Links Alternative — Proactive Affiliate Link Monitoring',
-    description: 'Pretty Links manages and cloaks your links inside WordPress. Affiliate Link Monitor proactively detects broken affiliate links and out-of-stock products with instant alerts. Free plan available.',
+    title: 'Pretty Links Alternative — Proactive Link Monitoring',
+    description: 'Pretty Links cloaks links inside WordPress. Affiliate Link Monitor checks them on a schedule and emails you when one breaks. Free plan available.',
     keywords: ['pretty links alternative', 'pretty links affiliate monitoring', 'pretty links vs affiliate link monitor', 'affiliate link monitor without wordpress'],
     alternates: { canonical: 'https://www.affiliatelinkmonitoring.com/alternative/pretty-links' },
     openGraph: {
+        images: [DEFAULT_OG_IMAGE],
         title: 'Pretty Links Alternative — Proactive Affiliate Link Monitoring',
         description: 'Monitor affiliate links proactively with instant alerts. Works without WordPress. Free plan available.',
         url: 'https://www.affiliatelinkmonitoring.com/alternative/pretty-links',
@@ -34,7 +36,7 @@ export default function PrettyLinksAlternativePage() {
                             Alternative for Affiliate Monitoring
                         </h1>
                         <p className="text-xl text-slate-400 mb-12 max-w-2xl mx-auto">
-                            Pretty Links is a powerful WordPress plugin for link cloaking and management. But it doesn&apos;t watch your links 24/7 and alert you when destinations break. Affiliate Link Monitor does exactly that — with a free plan and 60-second alerts.
+                            Pretty Links is a powerful WordPress plugin for link cloaking and management. But it doesn&apos;t watch your links 24/7 and alert you when destinations break. Affiliate Link Monitor does exactly that — with a free plan and automatic email alerts.
                         </p>
                     </div>
                 </section>
@@ -44,7 +46,7 @@ export default function PrettyLinksAlternativePage() {
                         <h2 className="text-3xl font-bold text-center mb-12">Why affiliates look for Pretty Links alternatives</h2>
                         <div className="grid md:grid-cols-3 gap-6">
                             {[
-                                { icon: <Bell className="h-6 w-6 text-red-400" />, title: 'No Proactive Monitoring', desc: 'Pretty Links manages your links inside WordPress but doesn\'t proactively check if the destination URLs are working. Affiliate Link Monitor watches every link 24/7 and alerts you within 60 seconds of a failure.' },
+                                { icon: <Bell className="h-6 w-6 text-red-400" />, title: 'No Proactive Monitoring', desc: 'Pretty Links manages your links inside WordPress but doesn\'t proactively check if the destination URLs are working. Affiliate Link Monitor watches every link 24/7 and emails you as soon as a scan finds a failure.' },
                                 { icon: <Monitor className="h-6 w-6 text-yellow-400" />, title: 'WordPress Plugin Only', desc: 'Pretty Links only works as a WordPress plugin. If your affiliate links exist on Pinterest pins, Linktree, or any non-WordPress platform, Pretty Links can\'t help you. Affiliate Link Monitor works with any URL.' },
                                 { icon: <Globe className="h-6 w-6 text-violet-400" />, title: 'Doesn\'t Detect Out-of-Stock', desc: 'Pretty Links can detect if a redirect is broken, but it can\'t detect Amazon "Currently Unavailable" pages or out-of-stock products — which are the most common source of silent commission loss.' },
                             ].map((item, i) => (
@@ -75,7 +77,7 @@ export default function PrettyLinksAlternativePage() {
                                         { feature: 'Free Plan', us: true, them: true },
                                         { feature: '24/7 Automated Monitoring', us: true, them: false },
                                         { feature: 'Out-of-Stock Alerts', us: true, them: false },
-                                        { feature: '60-Second Email Alerts', us: true, them: false },
+                                        { feature: 'Automatic Email Alerts', us: true, them: false },
                                         { feature: 'Works Without WordPress', us: true, them: false },
                                         { feature: 'Link Cloaking / Pretty URLs', us: false, them: true },
                                         { feature: 'Click Tracking & Analytics', us: false, them: true },

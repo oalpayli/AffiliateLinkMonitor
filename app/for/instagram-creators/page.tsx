@@ -1,12 +1,14 @@
 import type { Metadata } from 'next';
 import AudiencePage from '@/components/AudiencePage';
+import { DEFAULT_OG_IMAGE } from '@/lib/seo';
 
 export const metadata: Metadata = {
-    title: 'Affiliate Link Monitor for Instagram Creators — Protect Your Bio Link Commissions',
-    description: 'Monitor your Instagram bio link and affiliate links automatically. Get instant alerts when Linktree links break, products go out of stock, or tracking expires. Free plan available.',
+    title: 'Affiliate Link Monitoring for Instagram Creators',
+    description: 'Monitor your Instagram bio link and the affiliate links behind it. Get an email when Linktree links break or products sell out. Free plan.',
     keywords: ['affiliate link monitor instagram', 'instagram creator affiliate link checker', 'instagram bio link monitor', 'linktree affiliate link monitoring instagram'],
     alternates: { canonical: 'https://www.affiliatelinkmonitoring.com/for/instagram-creators' },
     openGraph: {
+        images: [DEFAULT_OG_IMAGE],
         title: 'Affiliate Link Monitor for Instagram Creators',
         description: 'Protect your Instagram affiliate income. Monitor bio links and get instant alerts when anything breaks.',
         url: 'https://www.affiliatelinkmonitoring.com/for/instagram-creators',
@@ -29,7 +31,7 @@ const config = {
         'Detect out-of-stock products before followers click',
         'Alert when brand affiliate programs are deactivated',
         'Monitor LTK, Amazon, and any brand affiliate link',
-        'Email alert within 60 seconds of any link failure',
+        'Email alert as soon as a scan finds a problem',
         'Works with Linktree, Later, Beacons, Koji, and any bio link tool',
         'Hourly monitoring for active campaign links (Pro)',
         'Free tool: check any URL instantly without signup',

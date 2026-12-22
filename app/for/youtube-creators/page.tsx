@@ -1,12 +1,14 @@
 import type { Metadata } from 'next';
 import AudiencePage from '@/components/AudiencePage';
+import { DEFAULT_OG_IMAGE } from '@/lib/seo';
 
 export const metadata: Metadata = {
-    title: 'Affiliate Link Monitor for YouTube Creators — Protect Description Link Commissions',
-    description: 'Monitor your YouTube description affiliate links automatically. Get instant alerts when Amazon products go out of stock or links return 404. Free plan available.',
+    title: 'Affiliate Link Monitoring for YouTube Creators',
+    description: 'Monitor the affiliate links in your YouTube descriptions. Get an email when Amazon products go out of stock or links return 404. Free plan.',
     keywords: ['affiliate link monitor youtube', 'youtube creator affiliate link checker', 'youtube description affiliate link monitoring', 'youtube affiliate broken link alert'],
     alternates: { canonical: 'https://www.affiliatelinkmonitoring.com/for/youtube-creators' },
     openGraph: {
+        images: [DEFAULT_OG_IMAGE],
         title: 'Affiliate Link Monitor for YouTube Creators',
         description: 'Protect your YouTube affiliate income. Monitor description links and get instant alerts when products break.',
         url: 'https://www.affiliatelinkmonitoring.com/for/youtube-creators',
@@ -27,8 +29,8 @@ const config = {
     features: [
         'Monitor Amazon and any affiliate link from YouTube descriptions',
         'Detect out-of-stock products (not just 404 errors)',
-        'Alert on ASIN changes and product discontinuation',
-        'Email alert within 60 seconds of any link failure',
+        'Alert when a product is removed or discontinued',
+        'Email alert as soon as a scan finds a problem',
         'Hourly monitoring for videos currently in promotion (Pro)',
         'Bulk CSV import — upload all your description links at once',
         'Works with Amazon, B&H, Adorama, and any affiliate program',

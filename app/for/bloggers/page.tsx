@@ -1,12 +1,14 @@
 import type { Metadata } from 'next';
 import AudiencePage from '@/components/AudiencePage';
+import { DEFAULT_OG_IMAGE } from '@/lib/seo';
 
 export const metadata: Metadata = {
-    title: 'Affiliate Link Monitor for Bloggers — Never Lose a Commission to a Broken Link',
-    description: 'Automatically monitor every affiliate link on your blog. Get instant email alerts when Amazon products go out of stock, links 404, or tracking tags expire. Free plan available.',
+    title: 'Affiliate Link Monitoring for Bloggers',
+    description: 'Check every affiliate link on your blog automatically and get an email when Amazon products go out of stock or links 404. Free plan available.',
     keywords: ['affiliate link monitor for bloggers', 'blogger affiliate link checker', 'blog broken link monitor', 'affiliate link monitoring blog'],
     alternates: { canonical: 'https://www.affiliatelinkmonitoring.com/for/bloggers' },
     openGraph: {
+        images: [DEFAULT_OG_IMAGE],
         title: 'Affiliate Link Monitor for Bloggers',
         description: 'Protect your blog revenue with 24/7 affiliate link monitoring. Instant alerts when links break.',
         url: 'https://www.affiliatelinkmonitoring.com/for/bloggers',
@@ -27,11 +29,11 @@ const config = {
     features: [
         'Monitor Amazon, ShareASale, CJ, and any affiliate link automatically',
         'Detect out-of-stock products (not just 404 errors)',
-        'Email alert within 60 seconds of any link failure',
+        'Email alert as soon as a scan finds a problem',
         'Bulk CSV import — add all your links at once',
         'Dashboard showing all link statuses across your blog',
         'Hourly monitoring for high-traffic posts (Pro)',
-        'ASIN change detection for Amazon product links',
+        'Removed-product detection for Amazon links',
         'Works with WordPress, Webflow, Ghost, and any platform',
         'Free plan: 10 monitors, daily scans, no credit card',
         '14-day money-back guarantee on Pro plan',

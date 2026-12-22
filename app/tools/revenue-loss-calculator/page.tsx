@@ -1,10 +1,10 @@
 import type { Metadata } from 'next';
 import RevenueLossCalculator from './RevenueLossCalculator';
+import { DEFAULT_OG_IMAGE } from '@/lib/seo';
 
 export const metadata: Metadata = {
-    title: 'Affiliate Revenue Loss Calculator — How Much Are Broken Links Costing You?',
-    description:
-        'Free calculator to estimate how much revenue you lose from broken affiliate links. Enter your traffic, conversion rate, and commission to see your monthly and annual loss instantly.',
+    title: 'Affiliate Revenue Loss Calculator',
+    description: 'Estimate how much revenue broken affiliate links cost you. Enter traffic, conversion rate and commission to see your monthly and yearly loss.',
     keywords: [
         'affiliate revenue loss calculator',
         'broken affiliate link calculator',
@@ -17,6 +17,7 @@ export const metadata: Metadata = {
         canonical: 'https://www.affiliatelinkmonitoring.com/tools/revenue-loss-calculator',
     },
     openGraph: {
+        images: [DEFAULT_OG_IMAGE],
         title: 'Affiliate Revenue Loss Calculator — See What Broken Links Are Costing You',
         description:
             'Adjust sliders for your traffic, conversion rate, and commission. Instantly see how much broken affiliate links are costing you per month and per year.',
@@ -149,7 +150,7 @@ const jsonLd = {
                     '@type': 'HowToStep',
                     position: 7,
                     name: 'Fix broken links with automated monitoring',
-                    text: 'Start a free Affiliate Link Monitor account to automatically detect broken links, out-of-stock products, and invalid affiliate tags. Get email alerts within 60 seconds of a link breaking so you can fix it before losing more commissions.',
+                    text: 'Start a free Affiliate Link Monitor account to automatically detect broken links and out-of-stock products. Get an email as soon as a scan finds a broken link so you can fix it before losing more commissions.',
                     url: 'https://www.affiliatelinkmonitoring.com/dashboard',
                 },
             ],

@@ -213,208 +213,166 @@ function detectStockStatus(html: string): 'in_stock' | 'out_of_stock' | 'unknown
   return 'unknown';
 }
 
+const isAmazonUrl = (url: string) => url.includes('amazon.') || url.includes('amzn.');
+const isAmazonProductUrl = (url: string) => isAmazonUrl(url) && /\/(dp|gp\/product)\/[A-Z0-9]{10}/i.test(url);
+
+// Amazon "page not found" — the product/link is genuinely gone.
 function detectAmazonErrorPage(html: string, url: string): boolean {
-  // Only check for Amazon domains
-  if (!url.includes('amazon.') && !url.includes('amzn.')) {
-    return false;
-  }
-
+  if (!isAmazonUrl(url) || typeof html !== 'string') return false;
   const lowerHtml = html.toLowerCase();
-
-  // Amazon error page indicators
-  const errorIndicators = [
+  const notFoundIndicators = [
     'looking for something',
     'web address you entered is not a functioning page',
     'page you requested cannot be found',
     'sorry, we couldn\'t find that page',
-    'dogs of amazon'  // 503 Service Unavailable error page
   ];
-
-  return errorIndicators.some(indicator => lowerHtml.includes(indicator));
+  return notFoundIndicators.some(indicator => lowerHtml.includes(indicator));
 }
 
-export async function checkLinkHealth(url: string): Promise<{ status: 'healthy' | 'broken' | 'error', statusCode: number, stockStatus: 'in_stock' | 'out_of_stock' | 'unknown' }> {
+// Bot wall / captcha / temporary error page — the link may be fine, we just couldn't see it.
+function detectBotBlockPage(html: string, url: string): boolean {
+  if (typeof html !== 'string') return false;
+  const lowerHtml = html.toLowerCase();
+  if (isAmazonUrl(url)) {
+    const amazonBlockIndicators = [
+      'enter the characters you see below',
+      'to discuss automated access to amazon data',
+      'api-services-support@amazon.com',
+      '/errors/validatecaptcha',
+      'something went wrong on our end', // 503 "dogs of amazon" page
+    ];
+    if (amazonBlockIndicators.some(i => lowerHtml.includes(i))) return true;
+  }
+  return lowerHtml.includes('cf-chl-') || lowerHtml.includes('attention required! | cloudflare');
+}
+
+// Status codes that usually mean "we were blocked / rate limited", not "link is dead".
+const BLOCKED_STATUS_CODES = [403, 429, 503, 999];
+// Network errors that mean the link really does not resolve.
+const HARD_NETWORK_ERRORS = ['ENOTFOUND', 'EAI_AGAIN', 'ERR_INVALID_URL', 'ECONNREFUSED'];
+
+type HealthStatus = 'healthy' | 'broken' | 'error';
+type StockStatus = 'in_stock' | 'out_of_stock' | 'unknown';
+export interface LinkHealthResult {
+  /** 'error' = could not verify (blocked, rate-limited, timed out). Never alert on it. */
+  status: HealthStatus;
+  statusCode: number;
+  stockStatus: StockStatus;
+}
+
+const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
+
+function httpGet(url: string) {
+  return axios.get(url, {
+    headers: { 'User-Agent': USER_AGENT, 'Accept-Language': 'en-US,en;q=0.9' },
+    validateStatus: () => true,
+    timeout: 8000,
+    maxRedirects: 5,
+  });
+}
+
+/** Classify an HTML page that loaded with a 2xx/3xx status. */
+function classifyPage(html: string, url: string, statusCode: number): LinkHealthResult {
+  if (detectBotBlockPage(html, url)) return { status: 'error', statusCode, stockStatus: 'unknown' };
+  if (detectAmazonErrorPage(html, url)) return { status: 'broken', statusCode, stockStatus: 'unknown' };
+  // Amazon often serves bots a generic shell page with no product on it. Without the product title
+  // we cannot tell whether the product exists, so don't claim it's healthy.
+  if (isAmazonProductUrl(url) && typeof html === 'string' && !html.includes('id="productTitle"')) {
+    return { status: 'error', statusCode, stockStatus: 'unknown' };
+  }
+  return { status: 'healthy', statusCode, stockStatus: detectStockStatus(html) };
+}
+
+/** Last resort: load the page in a real browser. Returns null if the browser itself failed. */
+async function checkWithBrowser(url: string): Promise<LinkHealthResult | null> {
+  try {
+    const { fetchPageWithStatus } = await import('./browser.ts');
+    const { html, status } = await fetchPageWithStatus(url);
+    if (BLOCKED_STATUS_CODES.includes(status)) {
+      // Still blocked — unless the page clearly says "not found", we can't tell.
+      return detectAmazonErrorPage(html, url)
+        ? { status: 'broken', statusCode: status, stockStatus: 'unknown' }
+        : { status: 'error', statusCode: status, stockStatus: 'unknown' };
+    }
+    if (status >= 400) return { status: 'broken', statusCode: status, stockStatus: 'unknown' };
+    return classifyPage(html, url, status || 200);
+  } catch (browserErr) {
+    console.error('[LinkCheck] Browser fallback failed:', browserErr);
+    return null;
+  }
+}
+
+/** GET with one retry on blocked status codes, then a real-browser fallback. */
+async function checkWithGet(url: string, headStatus: number): Promise<LinkHealthResult> {
+  let lastStatus = headStatus;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const res = await httpGet(url);
+      lastStatus = res.status;
+      if (res.status >= 200 && res.status < 400) {
+        const result = classifyPage(res.data, url, res.status);
+        if (result.status !== 'error') return result;
+      } else if (!BLOCKED_STATUS_CODES.includes(res.status)) {
+        // 404, 410, 500 etc. — a real answer from the server.
+        return { status: 'broken', statusCode: res.status, stockStatus: 'unknown' };
+      }
+    } catch (err) {
+      const code = axios.isAxiosError(err) ? err.code : undefined;
+      if (code && HARD_NETWORK_ERRORS.includes(code)) {
+        return { status: 'broken', statusCode: 0, stockStatus: 'unknown' };
+      }
+      lastStatus = 0;
+    }
+    if (attempt === 0) await sleep(1500);
+  }
+
+  console.log(`[LinkCheck] ${url} blocked or unreachable (last status ${lastStatus}), trying browser...`);
+  const browserResult = await checkWithBrowser(url);
+  if (browserResult) return browserResult;
+
+  // We were blocked every way we tried: report "could not verify", not "broken".
+  return { status: 'error', statusCode: lastStatus, stockStatus: 'unknown' };
+}
+
+export async function checkLinkHealth(url: string): Promise<LinkHealthResult> {
+  let headStatus = 0;
   try {
     const response = await axios.head(url, {
       headers: { 'User-Agent': USER_AGENT },
-      validateStatus: () => true, // Don't throw on 404
+      validateStatus: () => true,
       timeout: 5000,
       maxRedirects: 5
     });
+    headStatus = response.status;
 
-    // If HEAD is successful, return early BUT we still need to check stock status if possible
-    // For now, if we want stock status, we MUST do a GET request.
-    // Optimization: Only do GET if it looks like a product page? For now, let's just do GET if HEAD suggests it's OK.
     if (response.status >= 200 && response.status < 400) {
-      // Perform GET to check stock status
+      // HEAD is fine — GET the page to detect stock status and soft error pages.
       try {
-        const getResponse = await axios.get(url, {
-          headers: { 'User-Agent': USER_AGENT },
-          validateStatus: () => true,
-          timeout: 8000
-        });
-
-        const stockStatus = detectStockStatus(getResponse.data);
-
-        // Check if this is an Amazon error page
-        if (detectAmazonErrorPage(getResponse.data, url)) {
-          return {
-            status: 'broken',
-            statusCode: getResponse.status,
-            stockStatus: 'unknown'
-          };
+        const getResponse = await httpGet(url);
+        if (getResponse.status >= 200 && getResponse.status < 400) {
+          const result = classifyPage(getResponse.data, url, getResponse.status);
+          // A bot wall on GET after a good HEAD: the link resolves, we just can't read stock.
+          return result.status === 'error'
+            ? { status: 'healthy', statusCode: response.status, stockStatus: 'unknown' }
+            : result;
         }
-
-        return {
-          status: 'healthy',
-          statusCode: response.status,
-          stockStatus
-        };
-
-      } catch (e) {
-        // If GET fails but HEAD worked, we just return healthy but unknown stock
-        return { status: 'healthy', statusCode: response.status, stockStatus: 'unknown' };
+      } catch {
+        // fall through
       }
+      return { status: 'healthy', statusCode: response.status, stockStatus: 'unknown' };
     }
 
-    // If HEAD failed with 405 (Method Not Allowed), 403 (Forbidden), or 503 (Service Unavailable - common for Amazon bots), try GET or Browser
-    if ([405, 403, 503, 999].includes(response.status)) {
-      try {
-        // First try simple GET
-        const getResponse = await axios.get(url, {
-          headers: { 'User-Agent': USER_AGENT },
-          validateStatus: () => true,
-          timeout: 8000,
-          maxRedirects: 5
-        });
-
-        // If GET also fails with 403, use Browser
-        if (getResponse.status === 403) {
-          console.log(`[LinkCheck] 403 Forbidden with Axios for ${url}, trying Browser...`);
-          try {
-            const { fetchPageContent } = await import('./browser.ts');
-            const html = await fetchPageContent(url);
-
-            // Check if this is an Amazon error page
-            if (detectAmazonErrorPage(html, url)) {
-              return {
-                status: 'broken',
-                statusCode: 200,
-                stockStatus: 'unknown'
-              };
-            }
-
-            const stockStatus = detectStockStatus(html);
-            return {
-              status: 'healthy', // If browser loads it, it exists
-              statusCode: 200,
-              stockStatus
-            };
-          } catch (browserErr) {
-            console.error('[LinkCheck] Browser fallback failed:', browserErr);
-            return {
-              status: 'broken',
-              statusCode: 403,
-              stockStatus: 'unknown'
-            };
-          }
-        }
-
-        const stockStatus = detectStockStatus(getResponse.data);
-
-        // Check if this is an Amazon error page
-        if (getResponse.status >= 200 && getResponse.status < 400 && detectAmazonErrorPage(getResponse.data, url)) {
-          return {
-            status: 'broken',
-            statusCode: getResponse.status,
-            stockStatus: 'unknown'
-          };
-        }
-
-        return {
-          status: getResponse.status >= 200 && getResponse.status < 400 ? 'healthy' : 'broken',
-          statusCode: getResponse.status,
-          stockStatus: (getResponse.status >= 200 && getResponse.status < 400) ? stockStatus : 'unknown'
-        };
-
-      } catch (e) {
-        // ... (rest of error handling same as before or fall back to browser here too if needed)
-        return {
-          status: 'broken',
-          statusCode: response.status,
-          stockStatus: 'unknown'
-        };
-      }
+    // 404/410 etc. on HEAD are real answers, but some servers reject HEAD (405) or bots (403/503/999).
+    if (![405, ...BLOCKED_STATUS_CODES].includes(response.status) && response.status < 500) {
+      return { status: 'broken', statusCode: response.status, stockStatus: 'unknown' };
     }
-
-    return {
-      status: 'broken',
-      statusCode: response.status,
-      stockStatus: 'unknown'
-    };
   } catch (error) {
-    // If HEAD failed with a network error, try GET as a last resort (some servers reject HEAD immediately)
-    try {
-      const getResponse = await axios.get(url, {
-        headers: { 'User-Agent': USER_AGENT },
-        validateStatus: () => true,
-        timeout: 8000
-      });
-      const stockStatus = detectStockStatus(getResponse.data);
-
-      // Check if this is an Amazon error page
-      if (getResponse.status >= 200 && getResponse.status < 400 && detectAmazonErrorPage(getResponse.data, url)) {
-        return {
-          status: 'broken',
-          statusCode: getResponse.status,
-          stockStatus: 'unknown'
-        };
-      }
-
-      return {
-        status: getResponse.status >= 200 && getResponse.status < 400 ? 'healthy' : 'broken',
-        statusCode: getResponse.status,
-        stockStatus: (getResponse.status >= 200 && getResponse.status < 400) ? stockStatus : 'unknown'
-      };
-    } catch (getError: any) {
-      // If Axios completely fails (Network Error, Timeout, ECONNRESET, etc.) or returns 403
-      // Try Browser as last resort
-      console.log(`[LinkCheck] Request failed for ${url} (Error: ${getError.message || 'Unknown'}), trying Browser...`);
-      try {
-        const { fetchPageContent } = await import('./browser.ts');
-        const html = await fetchPageContent(url);
-
-        // Check if this is an Amazon error page
-        if (detectAmazonErrorPage(html, url)) {
-          return {
-            status: 'broken',
-            statusCode: 200,
-            stockStatus: 'unknown'
-          };
-        }
-
-        const stockStatus = detectStockStatus(html);
-        return {
-          status: 'healthy',
-          statusCode: 200,
-          stockStatus
-        };
-      } catch (browserErr) {
-        console.error('[LinkCheck] Browser fallback checking failed:', browserErr);
-
-        if (axios.isAxiosError(getError) && getError.response) {
-          return {
-            status: 'broken',
-            statusCode: getError.response.status,
-            stockStatus: 'unknown'
-          };
-        }
-        return {
-          status: 'broken',
-          statusCode: 0, // Network error or timeout
-          stockStatus: 'unknown'
-        };
-      }
+    const code = axios.isAxiosError(error) ? error.code : undefined;
+    if (code && HARD_NETWORK_ERRORS.includes(code)) {
+      return { status: 'broken', statusCode: 0, stockStatus: 'unknown' };
     }
+    // Timeout / reset on HEAD — some servers drop HEAD requests; try GET.
   }
+
+  return checkWithGet(url, headStatus);
 }

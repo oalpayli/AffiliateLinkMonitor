@@ -1,12 +1,14 @@
 import type { Metadata } from 'next';
 import AudiencePage from '@/components/AudiencePage';
+import { DEFAULT_OG_IMAGE } from '@/lib/seo';
 
 export const metadata: Metadata = {
-    title: 'Affiliate Link Monitor for TikTok Creators — Protect Your Bio Link Revenue',
-    description: 'Monitor your TikTok bio link and affiliate links automatically. Get instant alerts when products go out of stock or links break. Free plan available.',
+    title: 'Affiliate Link Monitoring for TikTok Creators',
+    description: 'Monitor your TikTok bio link and affiliate links automatically. Get an email when products go out of stock or links break. Free plan available.',
     keywords: ['affiliate link monitor tiktok', 'tiktok creator affiliate link checker', 'tiktok bio link monitor', 'tiktok affiliate link monitoring'],
     alternates: { canonical: 'https://www.affiliatelinkmonitoring.com/for/tiktok-creators' },
     openGraph: {
+        images: [DEFAULT_OG_IMAGE],
         title: 'Affiliate Link Monitor for TikTok Creators',
         description: 'Protect your TikTok affiliate income. Monitor bio links and product links and get instant alerts when anything breaks.',
         url: 'https://www.affiliatelinkmonitoring.com/for/tiktok-creators',
@@ -29,7 +31,7 @@ const config = {
         'Detect out-of-stock products before viral spikes hit',
         'Hourly monitoring — critical for TikTok\'s fast-moving content (Pro)',
         'Alert when products or brand partnership links expire',
-        'Email alert within 60 seconds of any failure',
+        'Email alert as soon as a scan finds a problem',
         'Works with Linktree, Later, Beacons, and any bio link tool',
         'Monitor TikTok Shop, Amazon, and brand affiliate links',
         'Free tool: check any URL instantly without signup',

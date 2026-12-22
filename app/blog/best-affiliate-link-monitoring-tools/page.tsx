@@ -1,13 +1,13 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowLeft, ArrowRight, CheckCircle2, Clock, Star, ExternalLink } from 'lucide-react';
+import { DEFAULT_OG_IMAGE } from '@/lib/seo';
 
 const BASE_URL = 'https://www.affiliatelinkmonitoring.com';
 
 export const metadata: Metadata = {
     title: 'Best Affiliate Link Monitoring Tools 2026 — Compared',
-    description:
-        'We compare the best affiliate link monitoring tools of 2026 including AMZ Watcher, Pageradar, and Affiliate Link Monitor. Pricing, features, and which is right for you.',
+    description: 'We compare affiliate link monitoring tools including AMZ Watcher, Pageradar and Affiliate Link Monitor: pricing, features, and who each fits.',
     keywords: [
         'best affiliate link monitoring tools',
         'affiliate link monitor comparison 2026',
@@ -21,6 +21,7 @@ export const metadata: Metadata = {
         canonical: `${BASE_URL}/blog/best-affiliate-link-monitoring-tools`,
     },
     openGraph: {
+        images: [DEFAULT_OG_IMAGE],
         title: 'Best Affiliate Link Monitoring Tools 2026 (Honest Comparison)',
         description: 'An honest comparison of the best tools to monitor broken affiliate links — including AMZ Watcher, Pageradar, and Affiliate Link Monitor.',
         type: 'article',
@@ -37,10 +38,9 @@ const articleSchema = {
     datePublished: '2026-03-05',
     dateModified: '2026-03-05',
     author: {
-        '@type': 'Person',
-        name: 'Alex Miller',
-        url: `${BASE_URL}/about/alex`,
-        sameAs: 'https://www.linkedin.com/in/alex-miller-affiliatemarketing',
+        '@type': 'Organization',
+        name: 'Affiliate Link Monitoring Team',
+        url: 'https://www.affiliatelinkmonitoring.com/about',
     },
     publisher: {
         '@type': 'Organization',
@@ -142,7 +142,7 @@ const tools: Tool[] = [
         pros: [
             'Free plan with 10 monitors + daily scans',
             'Out-of-stock detection for Amazon products',
-            'Email alerts within 60 seconds',
+            'Email alert as soon as a scan finds a problem',
             'Monitors any URL — not Amazon-only',
             'Free tools: Amazon checker + Linktree checker',
         ],
@@ -267,7 +267,7 @@ export default function BestAffiliateLinkMonitoringTools() {
                                 <span>•</span>
                                 <span className="text-amber-400">Updated March 2026</span>
                                 <span>•</span>
-                                <Link href="/about/alex" className="text-violet-400 hover:text-violet-300 transition-colors">By Alex Miller</Link>
+                                <Link href="/about" className="text-violet-400 hover:text-violet-300 transition-colors">By the Affiliate Link Monitoring Team</Link>
                             </div>
                             <h1 className="text-3xl md:text-5xl font-bold leading-tight mb-6">
                                 Best Affiliate Link Monitoring Tools 2026 (Honest Comparison)

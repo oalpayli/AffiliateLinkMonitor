@@ -1,72 +1,153 @@
-import React from 'react';
-import { Shield, Lock, Eye, Server, Mail } from 'lucide-react';
+import type { Metadata } from 'next';
+import { Shield } from 'lucide-react';
+import LegalPage, { type LegalSection } from '@/components/LegalPage';
+
+export const metadata: Metadata = {
+    title: 'Privacy Policy',
+    description: 'How Affiliate Link Monitor collects, uses and protects your data, which processors we use, and your rights under GDPR.',
+    alternates: { canonical: 'https://www.affiliatelinkmonitoring.com/privacy' },
+};
+
+const CONTACT = 'info@affiliatelinkmonitoring.com';
+
+const sections: LegalSection[] = [
+    {
+        title: 'Who we are',
+        body: (
+            <p>
+                Affiliate Link Monitor (affiliatelinkmonitoring.com, the &quot;Service&quot;) is the data controller for the personal
+                data described in this policy. You can reach us about anything privacy-related at{' '}
+                <a href={`mailto:${CONTACT}`}>{CONTACT}</a>.
+            </p>
+        ),
+    },
+    {
+        title: 'What we collect',
+        body: (
+            <ul>
+                <li><strong>Account data:</strong> your email address and a hashed password, or your Google account email and name if you sign in with Google.</li>
+                <li><strong>Monitoring data:</strong> the page URLs you add, your chosen scan frequency and alert email, and the results of each scan (the links found on the page, their HTTP status and stock status). We do not store the text or images of your pages.</li>
+                <li><strong>Free-tool scans:</strong> URLs you scan with our free tools, and your IP address, stored with a daily scan counter to apply free-tool limits.</li>
+                <li><strong>Billing data:</strong> your subscription status and the customer and subscription IDs from our payment provider. Card details are handled by the payment provider and never reach our servers.</li>
+                <li><strong>Usage data:</strong> pages viewed and product events (for example &quot;scan started&quot;), browser and device type, and approximate location derived from your IP address.</li>
+                <li><strong>Error data:</strong> technical details of errors in the app, which can include the page and request that failed.</li>
+                <li><strong>Messages:</strong> anything you send us by email or through the support form.</li>
+            </ul>
+        ),
+    },
+    {
+        title: 'How we use it and our legal basis',
+        body: (
+            <ul>
+                <li><strong>To provide the Service</strong> — run scans, send alert emails, manage your account and subscription (performance of a contract).</li>
+                <li><strong>To send service emails</strong> — alerts, account and billing notices, and occasional emails about your plan limits (performance of a contract and legitimate interest). Email us any time to stop non-essential emails.</li>
+                <li><strong>To prevent abuse</strong> — rate-limit free scans and protect the Service (legitimate interest).</li>
+                <li><strong>To improve the product</strong> — understand which features are used and fix errors (legitimate interest).</li>
+                <li><strong>To meet legal obligations</strong> — tax and accounting records (legal obligation).</li>
+            </ul>
+        ),
+    },
+    {
+        title: 'Cookies and analytics',
+        body: (
+            <>
+                <p>
+                    We use PostHog for product analytics in a cookieless mode: data is kept in your browser&apos;s session storage only
+                    for the current tab and is not used to track you across sites. Anonymous visitors do not get a persistent profile.
+                    We also use Vercel Web Analytics, which does not use cookies.
+                </p>
+                <p>
+                    Signing in sets strictly necessary authentication cookies from Supabase so you stay logged in. We do not use
+                    advertising cookies.
+                </p>
+            </>
+        ),
+    },
+    {
+        title: 'Processors we share data with',
+        body: (
+            <>
+                <p>We do not sell your data. We share it only with service providers that process it on our behalf:</p>
+                <ul>
+                    <li><strong>Supabase</strong> — authentication and database hosting (EU, Ireland).</li>
+                    <li><strong>Vercel</strong> — website hosting and cookieless web analytics.</li>
+                    <li><strong>Inngest</strong> — runs scheduled scans; receives monitor IDs and URLs.</li>
+                    <li><strong>Resend</strong> — delivers alert and account emails.</li>
+                    <li><strong>Dodo Payments</strong> — processes payments and subscriptions as merchant of record.</li>
+                    <li><strong>PostHog</strong> — product analytics (United States).</li>
+                    <li><strong>Sentry</strong> — error monitoring.</li>
+                    <li><strong>Google</strong> — only if you choose &quot;Sign in with Google&quot;.</li>
+                </ul>
+                <p>
+                    Some of these providers process data outside the European Economic Area. Where they do, the transfer is covered
+                    by the provider&apos;s Standard Contractual Clauses or the EU–US Data Privacy Framework.
+                </p>
+            </>
+        ),
+    },
+    {
+        title: 'How long we keep it',
+        body: (
+            <ul>
+                <li>Account and monitoring data: while your account is active. When you ask us to delete your account, we delete it within 30 days.</li>
+                <li>Free-tool scan results without an account: kept as scan records not linked to an account; the IP-based scan counter is used only for rate limiting.</li>
+                <li>Billing records: kept by us and our payment provider for as long as tax law requires.</li>
+            </ul>
+        ),
+    },
+    {
+        title: 'Your rights',
+        body: (
+            <>
+                <p>
+                    Depending on where you live (including under the GDPR and UK GDPR), you can ask to access, correct, delete or
+                    export your personal data, object to or restrict how we use it, and withdraw consent where we rely on it.
+                    Email <a href={`mailto:${CONTACT}`}>{CONTACT}</a> and we will respond within 30 days.
+                </p>
+                <p>
+                    You also have the right to complain to your local data protection authority.
+                </p>
+            </>
+        ),
+    },
+    {
+        title: 'Security',
+        body: (
+            <p>
+                All traffic to the Service uses HTTPS. Passwords are hashed by our authentication provider, access to production
+                systems is restricted, and payment data is handled entirely by our payment provider. No system is perfectly
+                secure; if a breach affects your personal data we will notify you and the relevant authority as the law requires.
+            </p>
+        ),
+    },
+    {
+        title: 'Children',
+        body: <p>The Service is not directed at children under 16 and we do not knowingly collect their data.</p>,
+    },
+    {
+        title: 'Changes to this policy',
+        body: (
+            <p>
+                If we make material changes we will update the date above and, for significant changes, email account holders
+                before they take effect.
+            </p>
+        ),
+    },
+];
 
 export default function PrivacyPolicy() {
     return (
-        <div className="min-h-screen bg-slate-950 text-slate-300 pb-20">
-            <div className="bg-slate-900 border-b border-white/5 py-12">
-                <div className="container mx-auto px-4 text-center">
-                    <h1 className="text-4xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-emerald-400 to-cyan-400 mb-4 flex items-center justify-center gap-3">
-                        <Shield className="h-10 w-10 text-emerald-400" />
-                        Privacy Policy
-                    </h1>
-                    <p className="text-slate-400 text-lg">Last Updated: January 15, 2026</p>
-                </div>
-            </div>
-
-            <div className="container mx-auto px-4 py-12 max-w-4xl space-y-12">
-                <section className="space-y-4">
-                    <h2 className="text-2xl font-semibold text-white flex items-center gap-2">
-                        <Eye className="h-6 w-6 text-emerald-500" />
-                        1. Information We Collect
-                    </h2>
-                    <p>
-                        We collect information you provide directly to us when you create an account, subscribe to our newsletter, or communicate with us. This includes:
-                    </p>
-                    <ul className="list-disc list-inside space-y-2 ml-4">
-                        <li><strong>Account Information:</strong> Name, email address, and password.</li>
-                        <li><strong>Payment Information:</strong> Processed securely by our payment providers (we do not store full credit card details).</li>
-                        <li><strong>Usage Data:</strong> Information about how you use our services, including time of access and features used.</li>
-                    </ul>
-                </section>
-
-                <section className="space-y-4">
-                    <h2 className="text-2xl font-semibold text-white flex items-center gap-2">
-                        <Server className="h-6 w-6 text-blue-500" />
-                        2. How We Use Your Information
-                    </h2>
-                    <p>We use the information we collect to:</p>
-                    <ul className="list-disc list-inside space-y-2 ml-4">
-                        <li>Provide, maintain, and improve our services.</li>
-                        <li>Process transactions and send related information.</li>
-                        <li>Send you technical notices, updates, security alerts, and support messages.</li>
-                        <li>Monitor and analyze trends, usage, and activities in connection with our services.</li>
-                    </ul>
-                </section>
-
-                <section className="space-y-4">
-                    <h2 className="text-2xl font-semibold text-white flex items-center gap-2">
-                        <Lock className="h-6 w-6 text-purple-500" />
-                        3. Data Security
-                    </h2>
-                    <p>
-                        We take reasonable measures to help protect information about you from loss, theft, misuse, and unauthorized access, disclosure, alteration, and destruction.
-                        All sensitive data is encrypted in transit and at rest.
-                    </p>
-                </section>
-
-                <section className="space-y-4">
-                    <h2 className="text-2xl font-semibold text-white flex items-center gap-2">
-                        <Mail className="h-6 w-6 text-pink-500" />
-                        4. Contact Us
-                    </h2>
-                    <p>
-                        If you have any questions about this Privacy Policy, please contact us at:
-                        <br />
-                        <a href="mailto:info@affiliatelinkmonitoring.com" className="text-emerald-400 hover:underline">info@affiliatelinkmonitoring.com</a>
-                    </p>
-                </section>
-            </div>
-        </div>
+        <LegalPage
+            title="Privacy Policy"
+            icon={<Shield className="h-10 w-10 text-emerald-400" />}
+            lastUpdated="December 22, 2026"
+            intro={
+                <p>
+                    This policy explains what personal data Affiliate Link Monitor collects when you use our website, free tools
+                    and monitoring service, why we collect it, who we share it with, and the choices you have.
+                </p>
+            }
+            sections={sections}
+        />
     );
 }

@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowRight, Calendar, Clock } from 'lucide-react';
 import { blogPosts } from '@/lib/blogPosts';
+import { DEFAULT_OG_IMAGE } from '@/lib/seo';
 
 export const metadata: Metadata = {
     title: 'Affiliate Marketing Blog — Tips & Guides',
@@ -10,6 +11,7 @@ export const metadata: Metadata = {
         canonical: 'https://www.affiliatelinkmonitoring.com/blog',
     },
     openGraph: {
+        images: [DEFAULT_OG_IMAGE],
         url: 'https://www.affiliatelinkmonitoring.com/blog',
     },
 };
@@ -65,7 +67,7 @@ export default function BlogIndexPage() {
                                             {post.readTime}
                                         </span>
                                         <span className="text-slate-600">·</span>
-                                        <span>By Alex Miller</span>
+                                        <span>By the Affiliate Link Monitoring Team</span>
                                     </div>
                                     <h2 className="text-2xl font-bold mb-3 group-hover:text-violet-400 transition-colors">
                                         {post.title}

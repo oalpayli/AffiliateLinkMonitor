@@ -495,7 +495,7 @@ export async function sendUpgradeFollowUpEmail(to: string) {
 
         <div style="background-color: #fef2f2; border: 1px solid #fecaca; border-radius: 8px; padding: 16px; margin: 20px 0;">
             <p style="margin: 0; color: #991b1b; font-size: 14px; line-height: 1.6;">
-                We catch broken links within <strong>60 seconds</strong>. Without monitoring, they can stay broken for <strong>weeks</strong>.
+                We can check your links <strong>every hour</strong>. Without monitoring, they can stay broken for <strong>weeks</strong>.
             </p>
         </div>
 
@@ -518,7 +518,7 @@ export async function sendUpgradeFollowUpEmail(to: string) {
 
 Even ONE missed sale per month means you're losing more than the $12/mo Pro plan costs.
 
-We catch broken links within 60 seconds. Without monitoring, they can stay broken for weeks.
+We can check your links every hour. Without monitoring, they can stay broken for weeks.
 
 Upgrade now: ${appUrl}/pricing
 
