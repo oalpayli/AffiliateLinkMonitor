@@ -1,7 +1,6 @@
 'use client';
 
 import posthog from 'posthog-js';
-import { PostHogProvider } from 'posthog-js/react';
 import { useEffect } from 'react';
 import { usePathname, useSearchParams } from 'next/navigation';
 
@@ -22,7 +21,8 @@ if (typeof window !== 'undefined') {
   }
 }
 
-export function PHProvider({ children }: { children: React.ReactNode }) {
+/** Initializes PostHog (module side effect above) and records SPA pageviews. Renders nothing. */
+export function PostHogTracker() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
@@ -38,5 +38,5 @@ export function PHProvider({ children }: { children: React.ReactNode }) {
     }
   }, [pathname, searchParams]);
 
-  return <PostHogProvider client={posthog}>{children}</PostHogProvider>;
+  return null;
 }

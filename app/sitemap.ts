@@ -1,123 +1,57 @@
 import { MetadataRoute } from 'next';
+import fs from 'node:fs';
+import path from 'node:path';
+import { categories } from '@/lib/blog-categories';
 
 const BASE_URL = 'https://www.affiliatelinkmonitoring.com';
 
+// Built once at build time from the app/ directory, so new pages are never forgotten.
+export const dynamic = 'force-static';
+
+// Used when a page doesn't declare its own `dateModified`.
+const DEFAULT_LAST_MODIFIED = '2026-12-22';
+
+// Private, auth or utility routes that must not be indexed.
+const EXCLUDED = /^\/(dashboard|settings|scans|login|signup|reset-password|update-password|auth|api)(\/|$)/;
+
+const APP_DIR = path.join(process.cwd(), 'app');
+
+/** Walks app/ and returns [route, pageFile] for every static page.tsx. */
+function findStaticPages(dir: string, route = ''): Array<[string, string]> {
+    const results: Array<[string, string]> = [];
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+        const full = path.join(dir, entry.name);
+        if (entry.isDirectory()) {
+            if (entry.name.startsWith('_') || entry.name.startsWith('[')) continue; // private / dynamic
+            // Route groups like (auth) don't add a URL segment.
+            const segment = entry.name.startsWith('(') ? '' : `/${entry.name}`;
+            results.push(...findStaticPages(full, route + segment));
+        } else if (entry.name === 'page.tsx') {
+            results.push([route || '/', full]);
+        }
+    }
+    return results;
+}
+
+/** Reads the newest `dateModified: 'YYYY-MM-DD'` declared in the page source, if any. */
+function lastModifiedFor(file: string): Date {
+    const source = fs.readFileSync(file, 'utf8');
+    const dates = [...source.matchAll(/dateModified:\s*['"`](\d{4}-\d{2}-\d{2})/g)].map(m => m[1]).sort();
+    return new Date(dates.at(-1) ?? DEFAULT_LAST_MODIFIED);
+}
+
 export default function sitemap(): MetadataRoute.Sitemap {
-    // Static pages — use actual last edit dates, not build-time timestamps
-    const staticPages: MetadataRoute.Sitemap = [
-        {
-            url: BASE_URL,
-            lastModified: new Date('2026-03-03'),
-        },
-        {
-            url: `${BASE_URL}/pricing`,
-            lastModified: new Date('2026-03-03'),
-        },
-        {
-            url: `${BASE_URL}/support`,
-            lastModified: new Date('2026-02-15'),
-        },
-        {
-            url: `${BASE_URL}/manual`,
-            lastModified: new Date('2026-02-15'),
-        },
-        {
-            url: `${BASE_URL}/privacy`,
-            lastModified: new Date('2026-02-15'),
-        },
-        {
-            url: `${BASE_URL}/terms`,
-            lastModified: new Date('2026-02-15'),
-        },
-    ];
+    const pages = findStaticPages(APP_DIR)
+        .filter(([route]) => !EXCLUDED.test(route))
+        .map(([route, file]) => ({
+            url: route === '/' ? BASE_URL : `${BASE_URL}${route}`,
+            lastModified: lastModifiedFor(file),
+        }));
 
-    // Programmatic SEO pages (Platform Checkers)
-    const platformPages: MetadataRoute.Sitemap = [
-        {
-            url: `${BASE_URL}/tools/amazon-broken-link-checker`,
-            lastModified: new Date('2026-02-15'),
-        },
-        {
-            url: `${BASE_URL}/tools/pinterest-link-monitor`,
-            lastModified: new Date('2026-02-15'),
-        },
-        {
-            url: `${BASE_URL}/tools/linktree-link-checker`,
-            lastModified: new Date('2026-02-15'),
-        },
-    ];
+    const categoryPages = Object.keys(categories).map((slug) => ({
+        url: `${BASE_URL}/blog/category/${slug}`,
+        lastModified: new Date(DEFAULT_LAST_MODIFIED),
+    }));
 
-    // Free tool pages
-    const toolPages: MetadataRoute.Sitemap = [
-        {
-            url: `${BASE_URL}/tools/link-health-scanner`,
-            lastModified: new Date('2026-02-15'),
-        },
-        {
-            url: `${BASE_URL}/tools/revenue-loss-calculator`,
-            lastModified: new Date('2026-03-03'),
-        },
-    ];
-
-    // Author / About pages
-    const aboutPages: MetadataRoute.Sitemap = [
-        {
-            url: `${BASE_URL}/about`,
-            lastModified: new Date('2026-03-05'),
-        },
-        {
-            url: `${BASE_URL}/about/alex`,
-            lastModified: new Date('2026-03-05'),
-        },
-    ];
-
-    // Alternative/Competitor pages
-    const alternativePages: MetadataRoute.Sitemap = [
-        {
-            url: `${BASE_URL}/alternative/amz-watcher`,
-            lastModified: new Date('2026-02-15'),
-        },
-        {
-            url: `${BASE_URL}/alternative/lasso`,
-            lastModified: new Date('2026-02-15'),
-        },
-    ];
-
-    // Blog pages
-    const blogPages: MetadataRoute.Sitemap = [
-        {
-            url: `${BASE_URL}/blog`,
-            lastModified: new Date('2026-03-05'),
-        },
-        {
-            url: `${BASE_URL}/blog/amazon-associates-links-stop-working`,
-            lastModified: new Date('2026-03-05'),
-        },
-        {
-            url: `${BASE_URL}/blog/does-linktree-hurt-affiliate-commissions`,
-            lastModified: new Date('2026-03-05'),
-        },
-        {
-            url: `${BASE_URL}/blog/affiliate-links-on-pinterest`,
-            lastModified: new Date('2026-03-05'),
-        },
-        {
-            url: `${BASE_URL}/blog/amazon-products-out-of-stock-affiliate-guide`,
-            lastModified: new Date('2026-03-05'),
-        },
-        {
-            url: `${BASE_URL}/blog/how-often-to-check-affiliate-links`,
-            lastModified: new Date('2026-03-05'),
-        },
-        {
-            url: `${BASE_URL}/blog/does-cloaking-affiliate-links-affect-seo`,
-            lastModified: new Date('2026-03-05'),
-        },
-        {
-            url: `${BASE_URL}/blog/best-affiliate-link-monitoring-tools`,
-            lastModified: new Date('2026-03-05'),
-        },
-    ];
-
-    return [...staticPages, ...platformPages, ...toolPages, ...aboutPages, ...alternativePages, ...blogPages];
+    return [...pages, ...categoryPages].sort((a, b) => a.url.localeCompare(b.url));
 }

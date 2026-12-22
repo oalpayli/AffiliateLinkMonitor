@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import PlatformCheckerPage from '@/components/PlatformCheckerPage';
+import { DEFAULT_OG_IMAGE } from '@/lib/seo';
 
 export const metadata: Metadata = {
     title: 'Pinterest Link Monitor — Check Your Pin Links',
@@ -18,6 +19,7 @@ export const metadata: Metadata = {
         canonical: 'https://www.affiliatelinkmonitoring.com/tools/pinterest-link-monitor',
     },
     openGraph: {
+        images: [DEFAULT_OG_IMAGE],
         title: 'Pinterest Link Monitor — Check Your Pin Links',
         description: 'Free tool to verify your Pinterest pin destination URLs. Detect broken links and dead pages instantly.',
         url: 'https://www.affiliatelinkmonitoring.com/tools/pinterest-link-monitor',

@@ -1,5 +1,12 @@
+import type { Metadata } from 'next';
 import React from 'react';
 import { BookOpen, Search, Activity, Mail, Database, Settings } from 'lucide-react';
+
+export const metadata: Metadata = {
+    title: 'User Manual — How to Monitor Affiliate Links',
+    description: 'Step-by-step guide to Affiliate Link Monitor: add monitors, read scan results, set scan frequency and manage email alerts.',
+    alternates: { canonical: 'https://www.affiliatelinkmonitoring.com/manual' },
+};
 
 export default function ManualPage() {
     return (

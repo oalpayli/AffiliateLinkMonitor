@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import PlatformCheckerPage from '@/components/PlatformCheckerPage';
+import { DEFAULT_OG_IMAGE } from '@/lib/seo';
 
 export const metadata: Metadata = {
     title: 'Check Linktree Links — Free Linktree Link Checker Tool',
@@ -18,6 +19,7 @@ export const metadata: Metadata = {
         canonical: 'https://www.affiliatelinkmonitoring.com/tools/linktree-link-checker',
     },
     openGraph: {
+        images: [DEFAULT_OG_IMAGE],
         title: 'Check Linktree Links — Free Linktree Link Checker Tool',
         description: 'Free tool to verify every link in your Linktree profile works. Detect broken URLs and dead links.',
         url: 'https://www.affiliatelinkmonitoring.com/tools/linktree-link-checker',

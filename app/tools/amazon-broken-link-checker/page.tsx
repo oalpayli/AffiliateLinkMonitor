@@ -1,10 +1,10 @@
 import type { Metadata } from 'next';
 import PlatformCheckerPage from '@/components/PlatformCheckerPage';
+import { DEFAULT_OG_IMAGE } from '@/lib/seo';
 
 export const metadata: Metadata = {
     title: 'Amazon Broken Link Checker — Find Dead Affiliate Links',
-    description:
-        'Free Amazon affiliate link checker. Scan your pages for broken Amazon links, out-of-stock products, and 404 errors. Get instant alerts when links break.',
+    description: 'Free Amazon affiliate link checker. Scan any page for broken Amazon links, out-of-stock products and 404 errors in seconds.',
     keywords: [
         'amazon broken link checker',
         'amazon affiliate link checker',
@@ -18,6 +18,7 @@ export const metadata: Metadata = {
         canonical: 'https://www.affiliatelinkmonitoring.com/tools/amazon-broken-link-checker',
     },
     openGraph: {
+        images: [DEFAULT_OG_IMAGE],
         title: 'Amazon Broken Link Checker — Find Dead Affiliate Links Instantly',
         description: 'Free tool to scan your pages for broken Amazon affiliate links and out-of-stock products. Get instant alerts.',
         url: 'https://www.affiliatelinkmonitoring.com/tools/amazon-broken-link-checker',
