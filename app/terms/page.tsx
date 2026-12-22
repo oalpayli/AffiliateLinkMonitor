@@ -22,6 +22,7 @@ const sections: LegalSection[] = [
                     could not verify. A &quot;monitor&quot; is one page URL; every link on that page is checked on each scan.
                 </p>
                 <p>
+                    The Service is operated by Oğuzhan Alpaylı, an individual based in Türkiye (&quot;we&quot;, &quot;us&quot;).
                     By creating an account or using the Service you agree to these terms. If you use it on behalf of a company,
                     you confirm you can bind that company to them.
                 </p>

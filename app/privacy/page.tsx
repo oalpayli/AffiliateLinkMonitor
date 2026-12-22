@@ -15,9 +15,9 @@ const sections: LegalSection[] = [
         title: 'Who we are',
         body: (
             <p>
-                Affiliate Link Monitor (affiliatelinkmonitoring.com, the &quot;Service&quot;) is the data controller for the personal
-                data described in this policy. You can reach us about anything privacy-related at{' '}
-                <a href={`mailto:${CONTACT}`}>{CONTACT}</a>.
+                Affiliate Link Monitor (affiliatelinkmonitoring.com, the &quot;Service&quot;) is operated by Oğuzhan Alpaylı, an
+                individual based in Türkiye, who is the data controller for the personal data described in this policy. You can
+                reach us about anything privacy-related at <a href={`mailto:${CONTACT}`}>{CONTACT}</a>.
             </p>
         ),
     },
