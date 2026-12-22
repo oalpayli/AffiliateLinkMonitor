@@ -5,7 +5,14 @@ import { sendAlertEmail } from '@/lib/email';
 
 export const maxDuration = 60; // Allow 1 minute max for Vercel Hobby/Pro.
 
-export async function GET() {
+export async function GET(request: Request) {
+    // Legacy scheduler endpoint (Inngest now runs scheduled scans). Locked behind CRON_SECRET
+    // so the public can't trigger scans or alert emails.
+    const secret = process.env.CRON_SECRET;
+    if (!secret || request.headers.get('authorization') !== `Bearer ${secret}`) {
+        return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+
     try {
         const now = new Date();
 
