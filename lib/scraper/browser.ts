@@ -25,6 +25,12 @@ async function getBrowserOptions() {
 }
 
 export async function fetchPageContent(url: string): Promise<string> {
+    const { html } = await fetchPageWithStatus(url);
+    return html;
+}
+
+/** Loads a page in a real browser and returns its HTML plus the main document's HTTP status (0 if unknown). */
+export async function fetchPageWithStatus(url: string): Promise<{ html: string; status: number }> {
     let browser = null;
     try {
         const options = await getBrowserOptions();
@@ -34,13 +40,13 @@ export async function fetchPageContent(url: string): Promise<string> {
         await page.setUserAgent('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36');
 
         // Hepsiburada etc might need longer timeout or wait for selector
-        await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 10000 });
+        const response = await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 10000 });
 
         // Sometimes content is loaded dynamically, simple wait helps
         await wait(2000);
 
-        const content = await page.content();
-        return content;
+        const html = await page.content();
+        return { html, status: response?.status() ?? 0 };
     } catch (error) {
         console.error('Browser Page Content Fetch Failed:', error);
         throw error;
