@@ -1,4 +1,5 @@
 import { prisma } from '@/lib/db';
+import { scansOwnedBy } from '@/lib/scan-access';
 import Link from 'next/link';
 import { ExternalLink, Calendar, Link as LinkIcon } from 'lucide-react';
 import CopyButton from './CopyButton';
@@ -8,31 +9,9 @@ import { createClient } from '@/lib/supabase/server';
 import { redirect } from 'next/navigation';
 
 async function getRecentScans(userId: string) {
-    // Get user's monitors to find their scan IDs
-    const userMonitors = await prisma.monitor.findMany({
-        where: { userId },
-        select: { id: true }
-    });
-
-    const monitorIds = userMonitors.map(m => m.id);
-
-    // Get scans that are either:
-    // 1. Linked to user's monitors, OR
-    // 2. Manual scans (no monitor) - we'll show all recent manual scans for now
-    //    (In future, you might want to add a userId field to Scan table)
+    // Only the user's own manual scans and scans of their monitors
     const scans = await prisma.scan.findMany({
-        where: {
-            OR: [
-                // Scans from user's monitors
-                {
-                    monitorId: { in: monitorIds }
-                },
-                // Manual scans (no monitor)
-                {
-                    monitorId: null
-                }
-            ]
-        },
+        where: scansOwnedBy(userId),
         orderBy: { createdAt: 'desc' },
         take: 10,
     });

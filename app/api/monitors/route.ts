@@ -3,6 +3,7 @@ import { requireAuth } from '@/lib/auth';
 import { prisma } from '@/lib/db';
 import { checkSubscription } from '@/lib/subscription';
 import { MAX_FREE_MONITORS, MAX_PRO_MONITORS } from '@/lib/constants';
+import { assertPublicHttpUrl } from '@/lib/url-safety';
 import {
     sendUpgradeLimitApproachingEmail,
     sendUpgradeLimitReachedEmail
@@ -31,6 +32,16 @@ export async function POST(request: Request) {
 
         if (urlsToProcess.length === 0) {
             return NextResponse.json({ error: 'At least one URL is required' }, { status: 400 });
+        }
+
+        // Only public http(s) pages can be monitored (scheduled scans fetch them server-side)
+        const urlChecks = await Promise.allSettled(urlsToProcess.map(u => assertPublicHttpUrl(u)));
+        const rejectedUrls = urlsToProcess.filter((_, i) => urlChecks[i].status === 'rejected');
+        if (rejectedUrls.length > 0) {
+            return NextResponse.json(
+                { error: `These URLs cannot be monitored: ${rejectedUrls.slice(0, 5).join(', ')}` },
+                { status: 400 }
+            );
         }
 
         // Check subscription/limits (consolidated - single check)

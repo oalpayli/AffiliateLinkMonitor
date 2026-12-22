@@ -1,12 +1,14 @@
 import { NextResponse } from 'next/server'
 import { createServerClient } from '@supabase/ssr' // Using createServerClient directly since we need cookies
 import { cookies } from 'next/headers'
+import { safeRedirectPath } from '@/lib/safe-redirect'
 
 export async function GET(request: Request) {
     const { searchParams, origin } = new URL(request.url)
     const code = searchParams.get('code')
-    // if "next" is in param, use it as the redirect URL
-    const next = searchParams.get('next') ?? '/dashboard'
+    // Only same-site paths: "next=@evil.com" would otherwise turn
+    // `${origin}${next}` into a redirect to evil.com
+    const next = safeRedirectPath(searchParams.get('next'))
 
     if (code) {
         const cookieStore = await cookies()
@@ -36,6 +38,10 @@ export async function GET(request: Request) {
         if (!error) {
             return NextResponse.redirect(`${origin}${next}`)
         }
+        // Previously swallowed silently, which hid months of failed Google sign-ins
+        console.error('[AUTH_CALLBACK] exchangeCodeForSession failed:', error.code, error.status, error.message)
+    } else {
+        console.error('[AUTH_CALLBACK] missing code param:', searchParams.get('error'), searchParams.get('error_description'))
     }
 
     // return the user to an error page with instructions

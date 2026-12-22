@@ -54,9 +54,15 @@ model Scan {
   monitorId String?
   monitor   Monitor? @relation(fields: [monitorId], references: [id])
 
+  // Supabase Auth user who ran a manual scan. Null for anonymous scans.
+  // Monitor scans are owned through monitor.userId.
+  userId    String?
+
   links     Link[]
 
   @@index([createdAt])
+  @@index([monitorId, createdAt])
+  @@index([userId, createdAt])
 }
 
 model Link {

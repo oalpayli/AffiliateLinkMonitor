@@ -1,5 +1,6 @@
 import { prisma } from '@/lib/db';
 import { getCurrentUser } from '@/lib/auth';
+import { scansOwnedBy } from '@/lib/scan-access';
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { ArrowLeft, CheckCircle, XCircle, AlertCircle, ExternalLink, Shield } from 'lucide-react';
@@ -14,22 +15,16 @@ export default async function ScanPage({ params }: { params: Promise<{ id: strin
         redirect(`/login?next=/scans/${id}`);
     }
 
-    const scan = await prisma.scan.findUnique({
-        where: { id },
+    // Ownership is part of the query: other users' scans (and anonymous scans) are not found
+    const scan = await prisma.scan.findFirst({
+        where: { id, ...scansOwnedBy(user.id) },
         include: {
             links: true,
-            monitor: true // Need monitor for ownership check
         }
     });
 
     if (!scan) {
         notFound();
-    }
-
-    // Validate ownership: scan must belong to user's monitor
-    if (scan.monitor && scan.monitor.userId !== user.id) {
-        // Unauthorized access attempt
-        redirect('/dashboard');
     }
 
     const links = scan.links;

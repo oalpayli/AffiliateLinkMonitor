@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { Play, Clock, Plus, Activity, CheckCircle, RefreshCw, Trash2 } from 'lucide-react';
+import { Clock, Plus, Activity, CheckCircle, RefreshCw, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import ConfirmDialog from './ConfirmDialog';
 import posthog from 'posthog-js';
@@ -21,7 +21,6 @@ export default function MonitorList() {
     const [newUrl, setNewUrl] = useState('');
     const [frequency, setFrequency] = useState('daily');
     const [isLoading, setIsLoading] = useState(true);
-    const [isRunningCron, setIsRunningCron] = useState(false);
     const [deletingId, setDeletingId] = useState<string | null>(null);
     const [monitorToDelete, setMonitorToDelete] = useState<Monitor | null>(null);
     const [usage, setUsage] = useState({ count: 0, limit: 3, isPro: false });
@@ -181,20 +180,6 @@ export default function MonitorList() {
         }
     };
 
-    const handleRunCron = async () => {
-        setIsRunningCron(true);
-        try {
-            await fetch('/api/cron');
-            // Refresh list to show updated lastRun/nextRun if we were smart enough to show it
-            // For now just wait a bit and refresh
-            setTimeout(fetchMonitors, 1000);
-        } catch (e) {
-            console.error(e);
-        } finally {
-            setIsRunningCron(false);
-        }
-    };
-
     const handleDeleteClick = (monitor: Monitor) => {
         setMonitorToDelete(monitor);
     };
@@ -282,17 +267,6 @@ export default function MonitorList() {
                             className="text-sm bg-slate-800 hover:bg-slate-700 text-slate-300 px-3 py-1.5 rounded-lg transition-colors border border-slate-700 disabled:opacity-50"
                         >
                             Select
-                        </button>
-                    )}
-
-                    {!isSelectionMode && (
-                        <button
-                            onClick={handleRunCron}
-                            disabled={isRunningCron}
-                            className="flex items-center gap-2 text-sm bg-slate-800 hover:bg-slate-700 text-slate-300 px-3 py-1.5 rounded-lg transition-colors disabled:opacity-50"
-                        >
-                            <Play className="h-3 w-3" />
-                            {isRunningCron ? 'Running...' : 'Run Checks Now'}
                         </button>
                     )}
                 </div>

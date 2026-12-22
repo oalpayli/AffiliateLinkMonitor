@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
+import { safeRedirectPath } from '@/lib/safe-redirect'
 import { createClient } from '@/lib/supabase/client'
 import { toast } from 'sonner'
 import { Mail, Lock, Loader2, ArrowLeft } from 'lucide-react'
@@ -35,7 +36,7 @@ function LoginForm() {
 
             if (data.user) {
                 toast.success('Welcome back!')
-                const next = searchParams.get('next') || '/dashboard'
+                const next = safeRedirectPath(searchParams.get('next'))
                 router.push(next)
                 router.refresh()
             }
