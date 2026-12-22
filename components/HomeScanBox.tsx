@@ -6,6 +6,7 @@ import { usePostHog } from 'posthog-js/react';
 import Link from 'next/link';
 import UpgradeDialog from '@/components/UpgradeDialog';
 import SignupModal, { getPendingScanResults } from '@/components/SignupModal';
+import LinkPreviewList, { countLinkStatuses } from '@/components/LinkPreviewList';
 
 interface ScanResult {
     url: string;
@@ -17,6 +18,7 @@ interface ScanResult {
         href: string;
         status: string;
         statusCode?: number;
+        stockStatus?: string;
     }>;
 }
 
@@ -104,7 +106,6 @@ export default function HomeScanBox() {
             };
 
             setScanResult(result);
-            setShowSignupModal(true);
 
             posthog?.capture('scan_completed', {
                 total_links: totalLinks,
@@ -221,12 +222,12 @@ export default function HomeScanBox() {
                 pendingScanData={{ source: 'homepage', result: scanResult }}
             />
 
-            {/* Scan Result Modal — only shows after signup */}
-            {scanResult && signupCompleted && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm" onClick={() => { setScanResult(null); setSignupCompleted(false); }}>
+            {/* Scan Result Modal — summary + first links are public; full list unlocks with signup */}
+            {scanResult && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm" onClick={() => { setScanResult(null); setWasExampleScan(false); }}>
                     <div className="bg-slate-900 border border-slate-800 rounded-2xl max-w-2xl w-full p-8 relative shadow-2xl shadow-violet-500/20" onClick={(e) => e.stopPropagation()}>
                         <button
-                            onClick={() => { setScanResult(null); setWasExampleScan(false); setSignupCompleted(false); }}
+                            onClick={() => { setScanResult(null); setWasExampleScan(false); }}
                             className="absolute top-4 right-4 text-slate-400 hover:text-white transition-colors"
                         >
                             <XCircle className="h-6 w-6" />
@@ -274,9 +275,20 @@ export default function HomeScanBox() {
                                     <div className="text-xs text-slate-400">Affiliate Links</div>
                                 </div>
                                 <div className="p-3 bg-emerald-500/10 rounded-xl border border-emerald-500/20 text-center">
-                                    <div className="text-2xl font-bold text-emerald-400">{scanResult.totalLinks - scanResult.brokenLinks}</div>
+                                    <div className="text-2xl font-bold text-emerald-400">{countLinkStatuses(scanResult.links).healthy}</div>
                                     <div className="text-xs text-emerald-200">Healthy Links</div>
                                 </div>
+                            </div>
+
+                            <div className="max-h-64 overflow-y-auto">
+                                <LinkPreviewList
+                                    links={scanResult.links}
+                                    unlocked={signupCompleted}
+                                    onUnlock={() => {
+                                        posthog?.capture('scan_results_unlock_clicked', { page: 'landing' });
+                                        setShowSignupModal(true);
+                                    }}
+                                />
                             </div>
 
                             {wasExampleScan && (
@@ -284,7 +296,7 @@ export default function HomeScanBox() {
                                     <p className="text-sm text-white font-medium mb-2">👆 That was just an example.</p>
                                     <p className="text-xs text-slate-400 mb-3">Your real links could be costing you $200+/month right now.</p>
                                     <button
-                                        onClick={() => { setScanResult(null); setScanUrl(''); setWasExampleScan(false); setSignupCompleted(false); }}
+                                        onClick={() => { setScanResult(null); setScanUrl(''); setWasExampleScan(false); }}
                                         className="text-sm text-violet-400 hover:text-violet-300 font-semibold transition-colors"
                                     >
                                         Scan your own site now →
@@ -295,20 +307,26 @@ export default function HomeScanBox() {
                             <div className="flex flex-col sm:flex-row gap-3">
                                 <Link
                                     href="/dashboard"
-                                    onClick={() => posthog?.capture('cta_clicked', {
-                                        cta_location: 'scan_results_unlocked',
+                                    onClick={(e) => {
+                                        if (!signupCompleted) {
+                                            e.preventDefault();
+                                            setShowSignupModal(true);
+                                        }
+                                        posthog?.capture('cta_clicked', {
+                                        cta_location: signupCompleted ? 'scan_results_unlocked' : 'scan_results_preview',
                                         cta_text: 'Start Monitoring Free',
                                         has_broken_links: scanResult.brokenLinks > 0,
                                         broken_links_count: scanResult.brokenLinks,
                                         page_name: 'homepage'
-                                    })}
+                                    });
+                                    }}
                                     className="flex-1 px-6 py-3 btn-primary rounded-xl font-semibold transition-all text-center flex items-center justify-center gap-2"
                                 >
                                     Start Monitoring Free
                                     <ArrowRight className="h-5 w-5" />
                                 </Link>
                                 <button
-                                    onClick={() => { setScanResult(null); setWasExampleScan(false); setSignupCompleted(false); }}
+                                    onClick={() => { setScanResult(null); setWasExampleScan(false); }}
                                     className="px-6 py-3 bg-slate-800 text-slate-300 rounded-xl font-medium hover:bg-slate-700 transition-all"
                                 >
                                     Close
