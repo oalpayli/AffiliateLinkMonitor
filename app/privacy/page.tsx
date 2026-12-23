@@ -57,6 +57,11 @@ const sections: LegalSection[] = [
                     We also use Vercel Web Analytics, which does not use cookies.
                 </p>
                 <p>
+                    When you have an account and are signed in, we link your product usage to your account ID and email address so we
+                    can see which features work for our customers. We may also record how you use the app (session replay) when you
+                    are signed in or after you start a scan; everything you type into form fields is masked and never recorded.
+                </p>
+                <p>
                     Signing in sets strictly necessary authentication cookies from Supabase so you stay logged in. We do not use
                     advertising cookies.
                 </p>

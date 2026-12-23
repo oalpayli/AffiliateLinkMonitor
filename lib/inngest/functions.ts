@@ -2,6 +2,8 @@ import { inngest } from "./client";
 import { prisma } from "@/lib/db";
 import { performFullScan } from "@/lib/scraper/service";
 import { sendAlertEmail } from "@/lib/email";
+import { AnalyticsEvent } from "@/lib/analytics/events";
+import { captureServerEvent } from "@/lib/analytics/server";
 
 // 1. The Cron Trigger (Runs every hour)
 export const cronTrigger = inngest.createFunction(
@@ -78,6 +80,72 @@ export const checkMonitor = inngest.createFunction(
                 }
             });
         }
+
+        // Analytics. A Pro user can run 60 monitors hourly (~43k checks/month), so a
+        // per-check event would exhaust PostHog's free 1M/month quota with ~20 users.
+        // Only state changes are sent: a monitor's first check, and checks that found
+        // more problems than the previous one.
+        await step.run("analytics", async () => {
+            try {
+                const monitor = await prisma.monitor.findUnique({
+                    where: { id: monitorId },
+                    select: { userId: true },
+                });
+                if (!monitor) return;
+
+                // Count scans, not lastRun: production has a weekly monitor with 29 scans
+                // and lastRun still null, which would re-fire "first check" every week.
+                const isFirstCheck = (await prisma.scan.count({ where: { monitorId } })) <= 1;
+                const issues = brokenLinks.length + oosLinks.length;
+                const summary = {
+                    monitor_id: monitorId,
+                    frequency,
+                    links_total: result.links.length,
+                    broken_links: brokenLinks.length,
+                    out_of_stock: oosLinks.length,
+                };
+
+                if (isFirstCheck) {
+                    await captureServerEvent({
+                        distinctId: monitor.userId,
+                        event: AnalyticsEvent.MonitorFirstCheckCompleted,
+                        properties: summary,
+                    });
+                }
+
+                if (issues > 0) {
+                    const previousScan = await prisma.scan.findFirst({
+                        where: { monitorId, id: { not: result.id } },
+                        orderBy: { createdAt: "desc" },
+                        select: { id: true },
+                    });
+                    const previousIssues = previousScan
+                        ? await prisma.link.count({
+                            where: {
+                                scanId: previousScan.id,
+                                OR: [{ status: "broken" }, { stockStatus: "out_of_stock" }],
+                            },
+                        })
+                        : 0;
+
+                    if (issues > previousIssues) {
+                        await captureServerEvent({
+                            distinctId: monitor.userId,
+                            event: AnalyticsEvent.MonitorIssueDetected,
+                            properties: {
+                                ...summary,
+                                new_issues: issues - previousIssues,
+                                is_first_check: isFirstCheck,
+                                alert_email_sent: !!alertEmail,
+                            },
+                        });
+                    }
+                }
+            } catch (error) {
+                // Analytics must never fail or retry a monitor check
+                console.error("[analytics] monitor check tracking failed", error);
+            }
+        });
 
         // Schedule next run
         await step.run("update-schedule", async () => {

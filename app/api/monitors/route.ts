@@ -4,6 +4,8 @@ import { prisma } from '@/lib/db';
 import { checkSubscription } from '@/lib/subscription';
 import { MAX_FREE_MONITORS, MAX_PRO_MONITORS } from '@/lib/constants';
 import { assertPublicHttpUrl } from '@/lib/url-safety';
+import { AnalyticsEvent } from '@/lib/analytics/events';
+import { captureServerEventAfter } from '@/lib/analytics/server';
 import {
     sendUpgradeLimitApproachingEmail,
     sendUpgradeLimitReachedEmail
@@ -54,6 +56,11 @@ export async function POST(request: Request) {
         console.log('[API] Check:', { isPro, currentCount, limit });
 
         if (currentCount + urlsToProcess.length > limit) {
+            captureServerEventAfter({
+                distinctId: userId,
+                event: AnalyticsEvent.MonitorLimitReached,
+                properties: { is_pro: isPro, limit, current_count: currentCount, requested: urlsToProcess.length },
+            });
             return NextResponse.json(
                 { error: `Limit reached. You can only have ${limit} monitors. You are trying to add ${urlsToProcess.length} but have space for ${limit - currentCount}.` },
                 { status: 403 }
@@ -93,6 +100,23 @@ export async function POST(request: Request) {
                 userId,
                 url: { in: newUrls }
             }
+        });
+
+        // Server-side so ad blockers can't hide activation. is_first_monitor marks the
+        // activation moment: signup → first monitor is the core funnel.
+        captureServerEventAfter({
+            distinctId: userId,
+            event: AnalyticsEvent.MonitorCreated,
+            properties: {
+                count: newUrls.length,
+                frequency,
+                is_pro: isPro,
+                is_first_monitor: currentCount === 0,
+                monitors_total: currentCount + newUrls.length,
+                is_bulk: newUrls.length > 1,
+            },
+            set: { monitors_count: currentCount + newUrls.length, plan: isPro ? 'pro' : 'free' },
+            setOnce: { first_monitor_at: new Date().toISOString() },
         });
 
         // Trigger immediate scan for new monitors (non-blocking)
@@ -225,6 +249,12 @@ export async function DELETE(request: Request) {
                     id: { in: ids }
                 }
             });
+        });
+
+        captureServerEventAfter({
+            distinctId: userId,
+            event: AnalyticsEvent.MonitorDeleted,
+            properties: { count: ids.length, method: 'bulk' },
         });
 
         return NextResponse.json({ success: true, count: ids.length });

@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { Loader2, Zap } from "lucide-react";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
-import posthog from "posthog-js";
+import { track, AnalyticsEvent } from "@/lib/analytics/client";
 import CheckoutPausedDialog from "@/components/CheckoutPausedDialog";
 
 // Temporary: the Dodo live checkout link currently returns "This link isn't
@@ -40,8 +40,12 @@ export const SubscriptionButton = ({ isPro: isProProp, className }: Subscription
     }, [isProProp]);
 
     const onClick = async () => {
-        // Track click
-        posthog.capture('Subscription Started', { is_pro_currently: isPro });
+        // A click, not a subscription: the subscription itself comes from the Dodo webhook
+        track(AnalyticsEvent.UpgradeClicked, {
+            is_pro_currently: isPro,
+            page_path: window.location.pathname,
+            checkout_paused: CHECKOUT_PAUSED,
+        });
 
         // If already Pro, go to settings page where custom management UI is
         if (isPro) {
@@ -50,7 +54,7 @@ export const SubscriptionButton = ({ isPro: isProProp, className }: Subscription
         }
 
         if (CHECKOUT_PAUSED) {
-            posthog.capture('Checkout Paused Dialog Shown');
+            track(AnalyticsEvent.CheckoutPausedShown, { page_path: window.location.pathname });
             setPausedDialogOpen(true);
             return;
         }
@@ -63,12 +67,14 @@ export const SubscriptionButton = ({ isPro: isProProp, className }: Subscription
             });
 
             if (response.status === 401) {
+                track(AnalyticsEvent.CheckoutFailed, { reason: 'signed_out', status: 401 });
                 toast.error("Please sign in to upgrade");
                 router.push("/login?redirect_url=/pricing");
                 return;
             }
 
             if (!response.ok) {
+                track(AnalyticsEvent.CheckoutFailed, { reason: 'api_error', status: response.status });
                 const text = await response.text();
                 toast.error("Something went wrong. Please check your configuration.");
                 console.error("Checkout API Error:", text);
@@ -81,10 +87,12 @@ export const SubscriptionButton = ({ isPro: isProProp, className }: Subscription
             const checkoutWindow = window.open(data.url, '_blank', 'width=800,height=900,scrollbars=yes');
 
             if (!checkoutWindow) {
+                track(AnalyticsEvent.CheckoutFailed, { reason: 'popup_blocked' });
                 toast.error("Please allow popups for this site");
                 return;
             }
 
+            track(AnalyticsEvent.CheckoutOpened, { page_path: window.location.pathname });
             toast.success("Complete payment in the new tab");
 
             // Poll for subscription activation
@@ -103,9 +111,6 @@ export const SubscriptionButton = ({ isPro: isProProp, className }: Subscription
                             }
 
                             toast.success("🎉 Successfully upgraded to Pro!");
-
-                            // Track success
-                            posthog.capture('Subscription Success');
 
                             // Refresh the page to show Pro UI
                             // Force full reload to ensure server state is fresh

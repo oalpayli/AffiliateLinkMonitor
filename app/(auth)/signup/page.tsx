@@ -1,16 +1,15 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
 import { toast } from 'sonner'
 import { Mail, Lock, Loader2, ArrowLeft, Check, X } from 'lucide-react'
-import { usePostHog } from 'posthog-js/react'
+import { track, identifyUser, authErrorProperties, AnalyticsEvent } from '@/lib/analytics/client'
 import { GoogleSignInButton } from '@/components/auth/GoogleSignInButton'
 
 export default function SignupPage() {
-    const posthog = usePostHog();
     const [email, setEmail] = useState('')
     const [password, setPassword] = useState('')
     const [confirmPassword, setConfirmPassword] = useState('')
@@ -18,11 +17,6 @@ export default function SignupPage() {
     const [formStarted, setFormStarted] = useState(false)
     const router = useRouter()
     const supabase = createClient()
-
-    // Track page view
-    useEffect(() => {
-        posthog?.capture('signup_page_viewed');
-    }, [posthog]);
 
     // Password validation
     const passwordRequirements = {
@@ -50,10 +44,7 @@ export default function SignupPage() {
 
         setLoading(true)
 
-        // Track signup started
-        posthog?.capture('signup_started', {
-            method: 'email'
-        });
+        track(AnalyticsEvent.SignupStarted, { method: 'email', source: 'signup_page' });
 
         try {
             const { data, error } = await supabase.auth.signUp({
@@ -62,22 +53,33 @@ export default function SignupPage() {
             })
 
             if (error) {
+                // Email signups have not succeeded since Jan 2026: this is how we find out why
+                track(AnalyticsEvent.SignupFailed, { method: 'email', source: 'signup_page', ...authErrorProperties(error) })
                 toast.error(error.message)
                 return
             }
 
             if (data.user) {
-                // Track signup completed
-                posthog?.capture('signup_completed', {
-                    method: 'email',
-                    user_id: data.user.id
-                });
+                // Supabase answers an already-registered email with a look-alike user that
+                // has no identities. Only a user with identities is a real new account; the
+                // UI stays the same either way so the form doesn't reveal who has an account.
+                if (data.user.identities?.length) {
+                    identifyUser(data.user.id, { email: data.user.email ?? null, auth_provider: 'email' })
+                    track(AnalyticsEvent.UserSignedUp, {
+                        method: 'email',
+                        source: 'signup_page',
+                        requires_confirmation: !data.session,
+                    })
+                } else {
+                    track(AnalyticsEvent.SignupFailed, { method: 'email', source: 'signup_page', reason: 'already_registered' })
+                }
 
                 toast.success('Account created! Please check your email to verify your account.')
                 router.push('/login')
             }
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
         } catch (error: any) {
+            track(AnalyticsEvent.SignupFailed, { method: 'email', source: 'signup_page', reason: 'unexpected', ...authErrorProperties(error) })
             toast.error('An unexpected error occurred')
             console.error(error)
         } finally {
@@ -137,7 +139,7 @@ export default function SignupPage() {
                                     value={email}
                                     onFocus={() => {
                                         if (!formStarted) {
-                                            posthog?.capture('signup_form_started');
+                                            track(AnalyticsEvent.SignupFormStarted, { source: 'signup_page' });
                                             setFormStarted(true);
                                         }
                                     }}

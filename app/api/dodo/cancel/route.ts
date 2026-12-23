@@ -2,6 +2,8 @@ import { NextResponse } from 'next/server';
 import { requireAuth } from '@/lib/auth';
 import { prisma } from '@/lib/db';
 import { dodo } from '@/lib/dodo';
+import { AnalyticsEvent } from '@/lib/analytics/events';
+import { captureServerEventAfter } from '@/lib/analytics/server';
 
 /**
  * Cancel the user's Dodo Payments subscription at the end of the current
@@ -42,6 +44,13 @@ export async function POST() {
             userId,
             subscriptionId: subscription.dodoSubscriptionId,
             periodEnd,
+        });
+
+        captureServerEventAfter({
+            distinctId: userId,
+            event: AnalyticsEvent.SubscriptionCancelRequested,
+            properties: { period_end: periodEnd ? new Date(periodEnd).toISOString() : null },
+            set: { subscription_cancel_at_period_end: true },
         });
 
         return NextResponse.json({ success: true, periodEnd });

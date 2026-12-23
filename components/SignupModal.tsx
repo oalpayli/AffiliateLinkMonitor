@@ -5,7 +5,7 @@ import { createPortal } from 'react-dom'
 import { createClient } from '@/lib/supabase/client'
 import { toast } from 'sonner'
 import { Mail, Lock, Loader2, Check, X, XCircle } from 'lucide-react'
-import { usePostHog } from 'posthog-js/react'
+import { track, identifyUser, authErrorProperties, AnalyticsEvent } from '@/lib/analytics/client'
 
 const SCAN_RESULTS_KEY = 'pending_scan_results';
 
@@ -41,7 +41,7 @@ export function getPendingScanResults(): Record<string, unknown> | null {
     return null;
 }
 
-function GoogleSignInForModal({ onBeforeRedirect }: { onBeforeRedirect?: () => void }) {
+function GoogleSignInForModal({ onBeforeRedirect, source }: { onBeforeRedirect?: () => void; source: string }) {
     const [loading, setLoading] = useState(false)
     const supabase = createClient()
 
@@ -50,6 +50,8 @@ function GoogleSignInForModal({ onBeforeRedirect }: { onBeforeRedirect?: () => v
         try {
             // Call the pre-redirect hook to save scan results
             onBeforeRedirect?.();
+            // Signup vs login is decided server-side in /auth/callback
+            track(AnalyticsEvent.GoogleAuthStarted, { source });
 
             const { error } = await supabase.auth.signInWithOAuth({
                 provider: 'google',
@@ -60,9 +62,11 @@ function GoogleSignInForModal({ onBeforeRedirect }: { onBeforeRedirect?: () => v
             })
 
             if (error) {
+                track(AnalyticsEvent.SignupFailed, { method: 'google', source, ...authErrorProperties(error) })
                 toast.error(error.message)
             }
         } catch (error) {
+            track(AnalyticsEvent.SignupFailed, { method: 'google', source, reason: 'unexpected', ...authErrorProperties(error) })
             toast.error('An unexpected error occurred')
             console.error(error)
         } finally {
@@ -93,7 +97,6 @@ function GoogleSignInForModal({ onBeforeRedirect }: { onBeforeRedirect?: () => v
 }
 
 export default function SignupModal({ isOpen, onClose, onSuccess, scanContext = 'unknown', pendingScanData }: SignupModalProps) {
-    const posthog = usePostHog();
     const [email, setEmail] = useState('')
     const [password, setPassword] = useState('')
     const [confirmPassword, setConfirmPassword] = useState('')
@@ -106,9 +109,9 @@ export default function SignupModal({ isOpen, onClose, onSuccess, scanContext = 
 
     useEffect(() => {
         if (isOpen) {
-            posthog?.capture('signup_modal_shown', { context: scanContext });
+            track(AnalyticsEvent.SignupModalShown, { source: scanContext });
         }
-    }, [isOpen, posthog, scanContext])
+    }, [isOpen, scanContext])
 
     const handleBeforeOAuthRedirect = useCallback(() => {
         if (pendingScanData) {
@@ -131,28 +134,36 @@ export default function SignupModal({ isOpen, onClose, onSuccess, scanContext = 
         if (!isPasswordValid || !passwordsMatch) return
 
         setLoading(true)
-        posthog?.capture('signup_started', { method: 'email', context: scanContext });
+        track(AnalyticsEvent.SignupStarted, { method: 'email', source: scanContext });
 
         try {
             const supabase = createClient()
             const { data, error } = await supabase.auth.signUp({ email, password })
 
             if (error) {
+                // Repeated failed submits here (41 in one session) were invisible before
+                track(AnalyticsEvent.SignupFailed, { method: 'email', source: scanContext, ...authErrorProperties(error) })
                 toast.error(error.message)
                 return
             }
 
             if (data.user) {
-                posthog?.capture('signup_completed', {
-                    method: 'email',
-                    user_id: data.user.id,
-                    context: scanContext,
-                });
+                // An already-registered email comes back as a user without identities
+                if (data.user.identities?.length) {
+                    identifyUser(data.user.id, { email: data.user.email ?? null, auth_provider: 'email' })
+                    track(AnalyticsEvent.UserSignedUp, {
+                        method: 'email',
+                        source: scanContext,
+                        requires_confirmation: !data.session,
+                    })
+                } else {
+                    track(AnalyticsEvent.SignupFailed, { method: 'email', source: scanContext, reason: 'already_registered' })
+                }
                 toast.success('Account created! Check your email to verify.')
                 onSuccess()
             }
-        // eslint-disable-next-line @typescript-eslint/no-unused-vars
         } catch (err) {
+            track(AnalyticsEvent.SignupFailed, { method: 'email', source: scanContext, reason: 'unexpected', ...authErrorProperties(err) })
             toast.error('An unexpected error occurred')
         } finally {
             setLoading(false)
@@ -190,7 +201,7 @@ export default function SignupModal({ isOpen, onClose, onSuccess, scanContext = 
 
                 <form onSubmit={handleSignup} className="space-y-4">
                     {/* Google Sign-In with redirect-back */}
-                    <GoogleSignInForModal onBeforeRedirect={handleBeforeOAuthRedirect} />
+                    <GoogleSignInForModal onBeforeRedirect={handleBeforeOAuthRedirect} source={scanContext} />
 
                     <div className="relative">
                         <div className="absolute inset-0 flex items-center">

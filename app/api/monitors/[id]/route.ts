@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server';
 import { requireAuth } from '@/lib/auth';
 import { prisma } from '@/lib/db';
+import { AnalyticsEvent } from '@/lib/analytics/events';
+import { captureServerEventAfter } from '@/lib/analytics/server';
 
 export async function DELETE(
     request: Request,
@@ -41,6 +43,12 @@ export async function DELETE(
         // Delete the monitor
         await prisma.monitor.delete({
             where: { id }
+        });
+
+        captureServerEventAfter({
+            distinctId: userId,
+            event: AnalyticsEvent.MonitorDeleted,
+            properties: { count: 1, method: 'single', frequency: monitor.frequency },
         });
 
         return NextResponse.json({ success: true }, { status: 200 });

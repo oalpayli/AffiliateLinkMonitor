@@ -110,7 +110,7 @@ export default function ResetPasswordPage() {
                             </div>
                             <h2 className="text-2xl font-bold text-white mb-3">Check Your Email</h2>
                             <p className="text-slate-400 mb-6">
-                                We&apos;ve sent a password reset link to <strong className="text-white">{email}</strong>
+                                We&apos;ve sent a password reset link to <strong className="ph-mask text-white">{email}</strong>
                             </p>
                             <Link
                                 href="/login"

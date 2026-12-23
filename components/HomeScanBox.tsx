@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { ArrowRight, Zap, AlertCircle, CheckCircle2, XCircle, Loader2 } from 'lucide-react';
-import { usePostHog } from 'posthog-js/react';
+import { track, trackOnce, AnalyticsEvent } from '@/lib/analytics/client';
 import Link from 'next/link';
 import UpgradeDialog from '@/components/UpgradeDialog';
 import SignupModal, { getPendingScanResults } from '@/components/SignupModal';
@@ -23,7 +23,6 @@ interface ScanResult {
 }
 
 export default function HomeScanBox() {
-    const posthog = usePostHog();
     const [scanUrl, setScanUrl] = useState('');
     const [isScanning, setIsScanning] = useState(false);
     const [scanResult, setScanResult] = useState<ScanResult | null>(null);
@@ -31,7 +30,6 @@ export default function HomeScanBox() {
     const [showUpgradeDialog, setShowUpgradeDialog] = useState(false);
     const [upgradeMessage, setUpgradeMessage] = useState('');
     const [isAuthenticated, setIsAuthenticated] = useState(false);
-    const [scanStartTime, setScanStartTime] = useState<number>(0);
     const [wasExampleScan, setWasExampleScan] = useState(false);
 
     // Signup gate state
@@ -47,15 +45,20 @@ export default function HomeScanBox() {
         }
     }, []);
 
-    const handleScan = async () => {
-        if (!scanUrl.trim()) return;
+    // The URL is passed in by the example button: reading scanUrl state right after
+    // setScanUrl() would still see the old (empty) value and silently skip the scan.
+    const handleScan = async (urlOverride?: string, isExample = false) => {
+        const targetUrl = (urlOverride ?? scanUrl).trim();
+        if (!targetUrl) return;
 
+        // A local, not state: state read later in this function would be the previous render's
         const startTime = Date.now();
-        setScanStartTime(startTime);
-        posthog?.capture('scan_started', {
-            url_length: scanUrl.length,
-            is_amazon_link: scanUrl.includes('amazon') || scanUrl.includes('amzn'),
-            page: 'landing'
+        const isAmazonLink = targetUrl.includes('amazon') || targetUrl.includes('amzn');
+        track(AnalyticsEvent.ScanStarted, {
+            source: 'landing',
+            url_length: targetUrl.length,
+            is_amazon_link: isAmazonLink,
+            is_example: isExample,
         });
 
         setIsScanning(true);
@@ -66,19 +69,30 @@ export default function HomeScanBox() {
             const res = await fetch('/api/scan', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ url: scanUrl })
+                body: JSON.stringify({ url: targetUrl })
             });
 
             if (!res.ok) {
                 if (res.status === 429) {
                     const data = await res.json();
+                    track(AnalyticsEvent.ScanLimitReached, {
+                        source: 'landing',
+                        is_authenticated: !!data.isAuthenticated,
+                    });
                     setUpgradeMessage(data.error || 'Scan limit reached. Sign up for more scans!');
                     setIsAuthenticated(data.isAuthenticated || false);
                     setShowUpgradeDialog(true);
                     setIsScanning(false);
                     return;
                 }
-                throw new Error('Scan failed');
+                track(AnalyticsEvent.ScanFailed, {
+                    source: 'landing',
+                    status: res.status,
+                    reason: res.status === 400 ? 'invalid_url' : 'server_error',
+                    duration_ms: Date.now() - startTime,
+                });
+                setError('Scan failed. Please enter a valid URL.');
+                return;
             }
 
             const data = await res.json();
@@ -107,25 +121,26 @@ export default function HomeScanBox() {
 
             setScanResult(result);
 
-            posthog?.capture('scan_completed', {
+            track(AnalyticsEvent.ScanCompleted, {
+                source: 'landing',
                 total_links: totalLinks,
                 broken_links: brokenLinks,
                 healthy_links: totalLinks - brokenLinks,
                 out_of_stock: oosLinks,
                 affiliate_links: affiliateLinks,
-                scan_duration_ms: Date.now() - scanStartTime,
+                scan_duration_ms: Date.now() - startTime,
                 has_broken_links: brokenLinks > 0,
-                page: 'landing'
+                found_no_links: totalLinks === 0,
+                is_amazon_link: isAmazonLink,
+                is_example: isExample,
             });
-        } catch (err) {
-            if (err instanceof Response && err.status === 429) {
-                const errorData = await err.json();
-                setUpgradeMessage(errorData.error || 'Scan limit reached. Sign up for more scans!');
-                setIsAuthenticated(errorData.isAuthenticated || false);
-                setShowUpgradeDialog(true);
-            } else {
-                setError('Scan failed. Please enter a valid URL.');
-            }
+        } catch {
+            track(AnalyticsEvent.ScanFailed, {
+                source: 'landing',
+                reason: 'network_error',
+                duration_ms: Date.now() - startTime,
+            });
+            setError('Scan failed. Please enter a valid URL.');
         } finally {
             setIsScanning(false);
         }
@@ -141,14 +156,14 @@ export default function HomeScanBox() {
                             type="url"
                             placeholder="https://amzn.to/xyz OR https://yourblog.com/article"
                             value={scanUrl}
-                            onFocus={() => posthog?.capture('scan_input_focused', { page: 'landing' })}
+                            onFocus={() => trackOnce('landing:focus', AnalyticsEvent.ScanInputFocused, { source: 'landing' })}
                             onChange={(e) => {
                                 setScanUrl(e.target.value);
+                                // Once per page load, not per keystroke
                                 if (e.target.value.length > 5) {
-                                    posthog?.capture('scan_url_entered', {
-                                        url_length: e.target.value.length,
+                                    trackOnce('landing:url', AnalyticsEvent.ScanUrlEntered, {
+                                        source: 'landing',
                                         is_amazon_link: e.target.value.includes('amazon') || e.target.value.includes('amzn'),
-                                        page: 'landing'
                                     });
                                 }
                             }}
@@ -157,7 +172,7 @@ export default function HomeScanBox() {
                             className="flex-1 px-6 py-4 bg-slate-950/50 border border-slate-800 rounded-xl text-white placeholder:text-slate-600 focus:outline-none focus:border-violet-500/50 transition-all disabled:opacity-50"
                         />
                         <button
-                            onClick={handleScan}
+                            onClick={() => handleScan()}
                             disabled={isScanning || !scanUrl.trim()}
                             className="btn-primary px-8 py-4 rounded-xl font-semibold transition-all duration-300 flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap min-w-[160px]"
                         >
@@ -187,12 +202,8 @@ export default function HomeScanBox() {
                                 const exampleUrl = 'https://www.amazon.com/dp/B0BSHF7WHW';
                                 setScanUrl(exampleUrl);
                                 setWasExampleScan(true);
-                                posthog?.capture('try_example_clicked', { page: 'landing' });
-                                setTimeout(() => {
-                                    if (!isScanning) {
-                                        handleScan();
-                                    }
-                                }, 100);
+                                track(AnalyticsEvent.TryExampleClicked, { source: 'landing' });
+                                if (!isScanning) handleScan(exampleUrl, true);
                             }}
                             disabled={isScanning}
                             className="text-sm text-violet-400 hover:text-violet-300 transition-colors flex items-center gap-1 disabled:opacity-50 disabled:cursor-not-allowed py-4"
@@ -285,7 +296,7 @@ export default function HomeScanBox() {
                                     links={scanResult.links}
                                     unlocked={signupCompleted}
                                     onUnlock={() => {
-                                        posthog?.capture('scan_results_unlock_clicked', { page: 'landing' });
+                                        track(AnalyticsEvent.ScanResultsUnlockClicked, { source: 'landing' });
                                         setShowSignupModal(true);
                                     }}
                                 />
@@ -312,13 +323,13 @@ export default function HomeScanBox() {
                                             e.preventDefault();
                                             setShowSignupModal(true);
                                         }
-                                        posthog?.capture('cta_clicked', {
-                                        cta_location: signupCompleted ? 'scan_results_unlocked' : 'scan_results_preview',
-                                        cta_text: 'Start Monitoring Free',
-                                        has_broken_links: scanResult.brokenLinks > 0,
-                                        broken_links_count: scanResult.brokenLinks,
-                                        page_name: 'homepage'
-                                    });
+                                        track(AnalyticsEvent.CtaClicked, {
+                                            cta_location: signupCompleted ? 'scan_results_unlocked' : 'scan_results_preview',
+                                            cta_text: 'Start Monitoring Free',
+                                            has_broken_links: scanResult.brokenLinks > 0,
+                                            broken_links_count: scanResult.brokenLinks,
+                                            page_name: 'homepage'
+                                        });
                                     }}
                                     className="flex-1 px-6 py-3 btn-primary rounded-xl font-semibold transition-all text-center flex items-center justify-center gap-2"
                                 >

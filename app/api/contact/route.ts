@@ -1,5 +1,8 @@
-import { NextResponse } from 'next/server';
+import { NextResponse, after } from 'next/server';
 import { sendSupportEmail } from '@/lib/email';
+import { getCurrentUser } from '@/lib/auth';
+import { AnalyticsEvent } from '@/lib/analytics/events';
+import { captureServerEvent } from '@/lib/analytics/server';
 
 export async function POST(request: Request) {
     try {
@@ -17,6 +20,17 @@ export async function POST(request: Request) {
 
         // Send email
         await sendSupportEmail(email, name, subject, message);
+
+        // Only the fact of contact: name, email, subject and message stay out of analytics.
+        // Resolved after the response so the auth lookup doesn't slow the form down.
+        after(async () => {
+            const user = await getCurrentUser();
+            await captureServerEvent({
+                distinctId: user?.id,
+                event: AnalyticsEvent.SupportContacted,
+                properties: { has_account: !!user },
+            });
+        });
 
         return NextResponse.json({ success: true });
     } catch (error) {

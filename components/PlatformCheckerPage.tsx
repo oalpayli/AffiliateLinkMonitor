@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { ArrowRight, Activity, Loader2, CheckCircle2, XCircle, AlertCircle, Zap, Shield, Clock, Mail } from 'lucide-react';
-import { usePostHog } from 'posthog-js/react';
+import { track, trackOnce, AnalyticsEvent } from '@/lib/analytics/client';
 import UpgradeDialog from '@/components/UpgradeDialog';
 import SignupModal, { getPendingScanResults } from '@/components/SignupModal';
 import LinkPreviewList from '@/components/LinkPreviewList';
@@ -40,7 +40,6 @@ interface ScanResult {
 }
 
 export default function PlatformCheckerPage({ config }: { config: PlatformConfig }) {
-    const posthog = usePostHog();
     const [scanUrl, setScanUrl] = useState('');
     const [isScanning, setIsScanning] = useState(false);
     const [scanResult, setScanResult] = useState<ScanResult | null>(null);
@@ -67,10 +66,13 @@ export default function PlatformCheckerPage({ config }: { config: PlatformConfig
     const handleScan = async () => {
         if (!scanUrl.trim()) return;
 
-        posthog?.capture('platform_scan_started', {
-            platform: config.slug,
+        const startTime = Date.now();
+        const isExample = scanUrl.trim() === config.exampleUrl;
+        // One scan funnel for every surface: `source` tells the checker pages apart
+        track(AnalyticsEvent.ScanStarted, {
+            source: config.slug,
             url_length: scanUrl.length,
-            page: config.slug,
+            is_example: isExample,
         });
 
         setIsScanning(true);
@@ -87,13 +89,24 @@ export default function PlatformCheckerPage({ config }: { config: PlatformConfig
             if (!res.ok) {
                 if (res.status === 429) {
                     const data = await res.json();
+                    track(AnalyticsEvent.ScanLimitReached, {
+                        source: config.slug,
+                        is_authenticated: !!data.isAuthenticated,
+                    });
                     setUpgradeMessage(data.error || 'Scan limit reached. Sign up for more scans!');
                     setIsAuthenticated(data.isAuthenticated || false);
                     setShowUpgradeDialog(true);
                     setIsScanning(false);
                     return;
                 }
-                throw new Error('Scan failed');
+                track(AnalyticsEvent.ScanFailed, {
+                    source: config.slug,
+                    status: res.status,
+                    reason: res.status === 400 ? 'invalid_url' : 'server_error',
+                    duration_ms: Date.now() - startTime,
+                });
+                setError('Scan failed. Please enter a valid URL.');
+                return;
             }
 
             const data = await res.json();
@@ -109,13 +122,24 @@ export default function PlatformCheckerPage({ config }: { config: PlatformConfig
 
             setScanResult({ url: data.url, totalLinks, affiliateLinks, brokenLinks, oosLinks, links: data.links || [] });
 
-            posthog?.capture('platform_scan_completed', {
-                platform: config.slug,
+            track(AnalyticsEvent.ScanCompleted, {
+                source: config.slug,
                 total_links: totalLinks,
                 broken_links: brokenLinks,
-                page: config.slug,
+                healthy_links: totalLinks - brokenLinks,
+                out_of_stock: oosLinks,
+                affiliate_links: affiliateLinks,
+                scan_duration_ms: Date.now() - startTime,
+                has_broken_links: brokenLinks > 0,
+                found_no_links: totalLinks === 0,
+                is_example: isExample,
             });
         } catch {
+            track(AnalyticsEvent.ScanFailed, {
+                source: config.slug,
+                reason: 'network_error',
+                duration_ms: Date.now() - startTime,
+            });
             setError('Scan failed. Please enter a valid URL.');
         } finally {
             setIsScanning(false);
@@ -155,13 +179,14 @@ export default function PlatformCheckerPage({ config }: { config: PlatformConfig
                                         type="url"
                                         placeholder={config.exampleUrl}
                                         value={scanUrl}
+                                        onFocus={() => trackOnce(`${config.slug}:focus`, AnalyticsEvent.ScanInputFocused, { source: config.slug })}
                                         onChange={(e) => setScanUrl(e.target.value)}
                                         onKeyDown={(e) => e.key === 'Enter' && handleScan()}
                                         disabled={isScanning}
                                         className="flex-1 px-6 py-4 bg-slate-950/50 border border-slate-800 rounded-xl text-white placeholder:text-slate-600 focus:outline-none focus:border-violet-500/50 transition-all disabled:opacity-50"
                                     />
                                     <button
-                                        onClick={handleScan}
+                                        onClick={() => handleScan()}
                                         disabled={isScanning || !scanUrl.trim()}
                                         className="btn-primary px-8 py-4 rounded-xl font-semibold transition-all duration-300 flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap min-w-[160px]"
                                     >
@@ -182,7 +207,7 @@ export default function PlatformCheckerPage({ config }: { config: PlatformConfig
                                     <button
                                         onClick={() => {
                                             setScanUrl(config.exampleUrl);
-                                            posthog?.capture('platform_try_example', { platform: config.slug });
+                                            track(AnalyticsEvent.TryExampleClicked, { source: config.slug });
                                         }}
                                         disabled={isScanning}
                                         className="text-sm text-violet-400 hover:text-violet-300 transition-colors flex items-center gap-1 disabled:opacity-50"
@@ -259,7 +284,7 @@ export default function PlatformCheckerPage({ config }: { config: PlatformConfig
                                         links={scanResult.links}
                                         unlocked={signupCompleted}
                                         onUnlock={() => {
-                                            posthog?.capture('scan_results_unlock_clicked', { page: config.slug });
+                                            track(AnalyticsEvent.ScanResultsUnlockClicked, { source: config.slug });
                                             setShowSignupModal(true);
                                         }}
                                     />
