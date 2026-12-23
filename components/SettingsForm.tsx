@@ -45,7 +45,7 @@ export default function SettingsForm() {
                         ) : (
                             <>
                                 <Shield className="h-4 w-4 text-emerald-400 flex-shrink-0" />
-                                <span>{email}</span>
+                                <span className="ph-mask">{email}</span>
                             </>
                         )}
                     </div>

@@ -13,6 +13,15 @@ const nextConfig: NextConfig = {
         permanent: true, // 308
       },
       {
+        // The production alias served real visitors as a duplicate site, which split
+        // analytics and SEO signals. Page views go to the canonical domain; API routes
+        // (Dodo webhook, Inngest) and the PostHog/Sentry tunnels keep working on it.
+        source: '/:path((?!api/|alm-r/|monitoring).*)',
+        has: [{ type: 'host', value: 'affiliate-link-monitor.vercel.app' }],
+        destination: 'https://www.affiliatelinkmonitoring.com/:path',
+        permanent: true,
+      },
+      {
         source: '/amazon-broken-link-checker',
         destination: '/tools/amazon-broken-link-checker',
         permanent: true,
@@ -32,6 +41,17 @@ const nextConfig: NextConfig = {
         destination: '/tools/pinterest-link-monitor',
         permanent: true,
       },
+    ];
+  },
+
+  // Same-origin reverse proxy for PostHog so ad blockers don't drop ~30% of events.
+  // The path must stay in sync with POSTHOG_PROXY_PATH and the proxy.ts matcher.
+  // Static and array rules must come before the catch-all.
+  async rewrites() {
+    return [
+      { source: '/alm-r/static/:path*', destination: 'https://us-assets.i.posthog.com/static/:path*' },
+      { source: '/alm-r/array/:path*', destination: 'https://us-assets.i.posthog.com/array/:path*' },
+      { source: '/alm-r/:path*', destination: 'https://us.i.posthog.com/:path*' },
     ];
   },
 

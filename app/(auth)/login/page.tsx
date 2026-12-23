@@ -8,6 +8,7 @@ import { createClient } from '@/lib/supabase/client'
 import { toast } from 'sonner'
 import { Mail, Lock, Loader2, ArrowLeft } from 'lucide-react'
 import { GoogleSignInButton } from '@/components/auth/GoogleSignInButton'
+import { track, authErrorProperties, AnalyticsEvent } from '@/lib/analytics/client'
 
 import { Suspense } from 'react'
 
@@ -30,11 +31,14 @@ function LoginForm() {
             })
 
             if (error) {
+                track(AnalyticsEvent.LoginFailed, { method: 'email', ...authErrorProperties(error) })
                 toast.error(error.message)
                 return
             }
 
             if (data.user) {
+                // PostHogTracker identifies the user when the session lands
+                track(AnalyticsEvent.UserLoggedIn, { method: 'email' })
                 toast.success('Welcome back!')
                 const next = safeRedirectPath(searchParams.get('next'))
                 router.push(next)

@@ -1,42 +1,70 @@
 'use client';
 
-import posthog from 'posthog-js';
-import { useEffect } from 'react';
-import { usePathname, useSearchParams } from 'next/navigation';
+import { useEffect, useRef } from 'react';
+import { useAuth } from '@/components/auth/AuthProvider';
+import { AnalyticsEvent } from '@/lib/analytics/events';
+import { loadPostHog, startRecording } from '@/lib/analytics/client';
 
-if (typeof window !== 'undefined') {
-  const key = process.env.NEXT_PUBLIC_POSTHOG_KEY;
-  const host = process.env.NEXT_PUBLIC_POSTHOG_HOST;
-
-  if (key && host) {
-    posthog.init(key, {
-      api_host: host,
-      persistence: 'sessionStorage', // Cookie-less session tracking
-      person_profiles: 'identified_only', // Don't create profiles for anonymous users
-      capture_pageview: false, // We track manually to handle SPA transitions correctly
-      disable_session_recording: true, // Prevents loading of 90KB posthog-recorder.js
-      opt_in_site_apps: false, // Prevents loading of old site apps
-      disable_surveys: true, // Prevents loading of 32KB surveys.js
-    });
-  }
-}
-
-/** Initializes PostHog (module side effect above) and records SPA pageviews. Renders nothing. */
+/**
+ * Starts PostHog after hydration and keeps its identity in sync with Supabase auth.
+ * Renders nothing. Pageviews and pageleaves are captured by the SDK itself
+ * (capture_pageview: 'history_change'), so no router hooks are needed here.
+ *
+ * Mounted lazily (ssr: false) as a sibling in Providers.tsx, never as a wrapper,
+ * so pages keep server rendering.
+ */
 export function PostHogTracker() {
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
+    const { user, loading } = useAuth();
+    const identifiedAs = useRef<string | null>(null);
 
-  useEffect(() => {
-    if (pathname) {
-      let url = window.origin + pathname;
-      if (searchParams && searchParams.toString()) {
-        url = url + `?${searchParams.toString()}`;
-      }
-      posthog.capture('$pageview', {
-        $current_url: url,
-      });
-    }
-  }, [pathname, searchParams]);
+    // Initialise as soon as the page is interactive: this sends the first pageview
+    useEffect(() => {
+        void loadPostHog();
+    }, []);
 
-  return null;
+    useEffect(() => {
+        if (loading) return;
+        let cancelled = false;
+
+        void loadPostHog().then(ph => {
+            if (!ph || cancelled) return;
+
+            if (user) {
+                // Merges this tab's anonymous events into the user, and links every
+                // later session of the same user: this is what makes retention work.
+                if (ph.get_distinct_id() !== user.id) {
+                    ph.identify(
+                        user.id,
+                        {
+                            email: user.email ?? null,
+                            auth_provider: (user.app_metadata?.provider as string | undefined) ?? null,
+                        },
+                        { signed_up_at: user.created_at }
+                    );
+                }
+                identifiedAs.current = user.id;
+                startRecording();
+                return;
+            }
+
+            // Signed out in this tab: close the identified session
+            if (identifiedAs.current) {
+                ph.capture(AnalyticsEvent.UserLoggedOut);
+                ph.reset();
+                identifiedAs.current = null;
+                return;
+            }
+
+            // Session expired or ended elsewhere while this tab still carried the user's id
+            if (ph.get_property('$user_state') === 'identified') {
+                ph.reset();
+            }
+        });
+
+        return () => {
+            cancelled = true;
+        };
+    }, [user, loading]);
+
+    return null;
 }

@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { ArrowRight, Loader2, CheckCircle2, XCircle, AlertCircle, Zap, Search, Shield, Clock, BarChart3 } from 'lucide-react';
-import { usePostHog } from 'posthog-js/react';
+import { track, AnalyticsEvent } from '@/lib/analytics/client';
 import UpgradeDialog from '@/components/UpgradeDialog';
 import SignupModal, { getPendingScanResults } from '@/components/SignupModal';
 import LinkPreviewList, { countLinkStatuses } from '@/components/LinkPreviewList';
@@ -16,7 +16,6 @@ interface LinkResult {
 }
 
 export default function LinkHealthScanner() {
-    const posthog = usePostHog();
     const [scanUrl, setScanUrl] = useState('');
     const [isScanning, setIsScanning] = useState(false);
     const [links, setLinks] = useState<LinkResult[]>([]);
@@ -43,9 +42,10 @@ export default function LinkHealthScanner() {
     const handleScan = async () => {
         if (!scanUrl.trim()) return;
 
-        posthog?.capture('health_scanner_started', {
+        const startTime = Date.now();
+        track(AnalyticsEvent.ScanStarted, {
+            source: 'link-health-scanner',
             url_length: scanUrl.length,
-            page: 'link-health-scanner',
         });
 
         setIsScanning(true);
@@ -63,23 +63,47 @@ export default function LinkHealthScanner() {
             if (!res.ok) {
                 if (res.status === 429) {
                     const data = await res.json();
+                    track(AnalyticsEvent.ScanLimitReached, {
+                        source: 'link-health-scanner',
+                        is_authenticated: !!data.isAuthenticated,
+                    });
                     setUpgradeMessage(data.error || 'Scan limit reached. Sign up for more scans!');
                     setIsAuthenticated(data.isAuthenticated || false);
                     setShowUpgradeDialog(true);
                     setIsScanning(false);
                     return;
                 }
-                throw new Error('Scan failed');
+                track(AnalyticsEvent.ScanFailed, {
+                    source: 'link-health-scanner',
+                    status: res.status,
+                    reason: res.status === 400 ? 'invalid_url' : 'server_error',
+                    duration_ms: Date.now() - startTime,
+                });
+                setError('Scan failed. Please enter a valid URL.');
+                return;
             }
 
             const data = await res.json();
             setScannedUrl(data.url || scanUrl);
             setLinks(data.links || []);
-            posthog?.capture('health_scanner_completed', {
-                total_links: (data.links || []).length,
-                page: 'link-health-scanner',
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            const scanned: any[] = data.links || [];
+            const broken = scanned.filter(l => l.status === 'broken').length;
+            track(AnalyticsEvent.ScanCompleted, {
+                source: 'link-health-scanner',
+                total_links: scanned.length,
+                broken_links: broken,
+                out_of_stock: scanned.filter(l => l.stockStatus === 'out_of_stock').length,
+                has_broken_links: broken > 0,
+                found_no_links: scanned.length === 0,
+                scan_duration_ms: Date.now() - startTime,
             });
         } catch {
+            track(AnalyticsEvent.ScanFailed, {
+                source: 'link-health-scanner',
+                reason: 'network_error',
+                duration_ms: Date.now() - startTime,
+            });
             setError('Scan failed. Please enter a valid URL.');
         } finally {
             setIsScanning(false);
@@ -153,7 +177,7 @@ export default function LinkHealthScanner() {
                                     <button
                                         onClick={() => {
                                             setScanUrl('https://www.amazon.com/dp/B0BSHF7WHW');
-                                            posthog?.capture('health_scanner_try_example');
+                                            track(AnalyticsEvent.TryExampleClicked, { source: 'link-health-scanner' });
                                         }}
                                         disabled={isScanning}
                                         className="text-sm text-emerald-400 hover:text-emerald-300 transition-colors flex items-center gap-1"
@@ -227,7 +251,7 @@ export default function LinkHealthScanner() {
                                         links={links}
                                         unlocked={signupCompleted}
                                         onUnlock={() => {
-                                            posthog?.capture('scan_results_unlock_clicked', { page: 'link-health-scanner' });
+                                            track(AnalyticsEvent.ScanResultsUnlockClicked, { source: 'link-health-scanner' });
                                             setShowSignupModal(true);
                                         }}
                                     />

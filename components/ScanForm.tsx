@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Search, Loader2, ArrowRight } from 'lucide-react';
 import UpgradeDialog from './UpgradeDialog';
-import posthog from 'posthog-js';
+import { track, AnalyticsEvent } from '@/lib/analytics/client';
 
 export default function ScanForm() {
     const [url, setUrl] = useState('');
@@ -20,8 +20,9 @@ export default function ScanForm() {
 
         setIsLoading(true);
 
-        // Track the scan attempt
-        posthog.capture('Scan Started', { url });
+        // No URL in the event: it is the user's content, not analytics data
+        const startTime = Date.now();
+        track(AnalyticsEvent.ScanStarted, { source: 'dashboard', url_length: url.length });
 
         try {
             const response = await fetch('/api/scan', {
@@ -43,17 +44,37 @@ export default function ScanForm() {
 
             if (response.ok) {
                 const scan = await response.json();
+                // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                const links: any[] = scan.links || [];
+                const broken = links.filter(l => l.status === 'broken').length;
+                track(AnalyticsEvent.ScanCompleted, {
+                    source: 'dashboard',
+                    total_links: links.length,
+                    broken_links: broken,
+                    out_of_stock: links.filter(l => l.stockStatus === 'out_of_stock').length,
+                    has_broken_links: broken > 0,
+                    found_no_links: links.length === 0,
+                    scan_duration_ms: Date.now() - startTime,
+                });
                 router.push(`/scans/${scan.id}`);
             } else if (response.status === 429) {
                 const data = await response.json();
+                track(AnalyticsEvent.ScanLimitReached, { source: 'dashboard', is_authenticated: !!data.isAuthenticated });
                 setUpgradeMessage(data.error || 'You have reached your scan limit.');
                 setIsAuthenticated(data.isAuthenticated || false);
                 setShowUpgradeDialog(true);
             } else {
                 const error = await response.json();
+                track(AnalyticsEvent.ScanFailed, {
+                    source: 'dashboard',
+                    status: response.status,
+                    reason: response.status === 400 ? 'invalid_url' : 'server_error',
+                    duration_ms: Date.now() - startTime,
+                });
                 console.error('Scan failed:', error.error);
             }
         } catch (error) {
+            track(AnalyticsEvent.ScanFailed, { source: 'dashboard', reason: 'network_error', duration_ms: Date.now() - startTime });
             console.error('Error:', error);
         } finally {
             setIsLoading(false);

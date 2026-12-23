@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { X, AlertTriangle, ArrowRight, Shield, Zap, Upload, CheckCircle2 } from 'lucide-react';
 import Link from 'next/link';
-import { usePostHog } from 'posthog-js/react';
+import { track, AnalyticsEvent } from '@/lib/analytics/client';
 
 interface UpgradeDialogProps {
     isOpen: boolean;
@@ -26,7 +26,6 @@ export default function UpgradeDialog({
     brokenLinksFound = 0
 }: UpgradeDialogProps) {
     const [mounted, setMounted] = useState(false);
-    const posthog = usePostHog();
 
     useEffect(() => {
         setMounted(true);
@@ -35,14 +34,14 @@ export default function UpgradeDialog({
 
     useEffect(() => {
         if (isOpen) {
-            posthog?.capture('upgrade_dialog_shown', {
+            track(AnalyticsEvent.UpgradeDialogShown, {
                 is_authenticated: isAuthenticated,
                 monitor_count: monitorCount,
                 monitor_limit: monitorLimit,
                 broken_links_found: brokenLinksFound,
             });
         }
-    }, [isOpen, isAuthenticated, monitorCount, monitorLimit, brokenLinksFound, posthog]);
+    }, [isOpen, isAuthenticated, monitorCount, monitorLimit, brokenLinksFound]);
 
     if (!isOpen || !mounted) return null;
 
@@ -65,7 +64,7 @@ export default function UpgradeDialog({
                     </div>
                     <button
                         onClick={() => {
-                            posthog?.capture('upgrade_dialog_dismissed', {
+                            track(AnalyticsEvent.UpgradeDialogDismissed, {
                                 is_authenticated: isAuthenticated,
                             });
                             onClose();
@@ -129,7 +128,7 @@ export default function UpgradeDialog({
                             </ul>
                             <Link
                                 href="/pricing"
-                                onClick={() => posthog?.capture('upgrade_dialog_cta_clicked', {
+                                onClick={() => track(AnalyticsEvent.UpgradeDialogCtaClicked, {
                                     cta_text: 'Upgrade to Pro',
                                     monitor_count: monitorCount,
                                 })}
@@ -152,7 +151,7 @@ export default function UpgradeDialog({
                         {/* Escape Hatch */}
                         <button
                             onClick={() => {
-                                posthog?.capture('upgrade_dialog_dismissed', {
+                                track(AnalyticsEvent.UpgradeDialogDismissed, {
                                     is_authenticated: true,
                                     dismiss_text: 'risk_it',
                                 });
@@ -188,7 +187,7 @@ export default function UpgradeDialog({
                             </ul>
                             <Link
                                 href="/signup"
-                                onClick={() => posthog?.capture('upgrade_dialog_cta_clicked', {
+                                onClick={() => track(AnalyticsEvent.UpgradeDialogCtaClicked, {
                                     cta_text: 'Start Free Monitoring',
                                     is_authenticated: false,
                                 })}
@@ -205,7 +204,7 @@ export default function UpgradeDialog({
 
                         <button
                             onClick={() => {
-                                posthog?.capture('upgrade_dialog_dismissed', {
+                                track(AnalyticsEvent.UpgradeDialogDismissed, {
                                     is_authenticated: false,
                                     dismiss_text: 'continue_without',
                                 });

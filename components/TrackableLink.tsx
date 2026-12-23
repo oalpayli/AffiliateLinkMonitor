@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { usePostHog } from 'posthog-js/react';
+import { track, AnalyticsEvent } from '@/lib/analytics/client';
 
 interface TrackableLinkProps {
     href: string;
@@ -13,12 +13,10 @@ interface TrackableLinkProps {
 }
 
 export default function TrackableLink({ href, ctaLocation, ctaText, pageName, className, children }: TrackableLinkProps) {
-    const posthog = usePostHog();
-
     return (
         <Link
             href={href}
-            onClick={() => posthog?.capture('cta_clicked', {
+            onClick={() => track(AnalyticsEvent.CtaClicked, {
                 cta_location: ctaLocation,
                 cta_text: ctaText,
                 page_name: pageName,

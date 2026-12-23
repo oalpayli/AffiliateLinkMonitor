@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { toast } from 'sonner'
 import { Loader2 } from 'lucide-react'
+import { track, authErrorProperties, AnalyticsEvent } from '@/lib/analytics/client'
 
 export function GoogleSignInButton() {
     const [loading, setLoading] = useState(false)
@@ -11,6 +12,8 @@ export function GoogleSignInButton() {
 
     const handleGoogleLogin = async () => {
         setLoading(true)
+        // Signup vs login is decided server-side in /auth/callback
+        track(AnalyticsEvent.GoogleAuthStarted, { source: window.location.pathname })
         try {
             const { error } = await supabase.auth.signInWithOAuth({
                 provider: 'google',
@@ -20,9 +23,11 @@ export function GoogleSignInButton() {
             })
 
             if (error) {
+                track(AnalyticsEvent.LoginFailed, { method: 'google', ...authErrorProperties(error) })
                 toast.error(error.message)
             }
         } catch (error) {
+            track(AnalyticsEvent.LoginFailed, { method: 'google', reason: 'unexpected', ...authErrorProperties(error) })
             toast.error('An unexpected error occurred')
             console.error(error)
         } finally {

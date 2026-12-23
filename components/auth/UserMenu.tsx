@@ -48,7 +48,7 @@ export default function UserMenu() {
                 <div className="absolute right-0 mt-2 w-56 bg-slate-900 border border-slate-800 rounded-lg shadow-xl overflow-hidden z-50">
                     {/* User Info */}
                     <div className="px-4 py-3 border-b border-slate-800">
-                        <p className="text-sm font-medium text-white truncate">{email}</p>
+                        <p className="ph-mask text-sm font-medium text-white truncate">{email}</p>
                         <p className="text-xs text-slate-400 mt-1">Free Plan</p>
                     </div>
 
