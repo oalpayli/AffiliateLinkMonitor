@@ -94,7 +94,7 @@ Before adding an event, ask: can this fire in a loop the user controls, or on a 
 | **`monitor_created`** | **(S)** POST /api/monitors created ≥1 monitor | `count`, `frequency`, `is_pro`, `is_first_monitor`, `monitors_total`, `is_bulk` |
 | `monitor_limit_reached` | **(S)** plan limit hit | `is_pro`, `limit`, `current_count`, `requested` |
 | `monitor_deleted` | **(S)** single or bulk delete | `count`, `method` |
-| `monitor_first_check_completed` | **(S)** a monitor's first scheduled check (Inngest) | `monitor_id`, `frequency`, `links_total`, `broken_links`, `out_of_stock` |
+| `monitor_first_check_completed` | **(S)** a monitor's first check (Inngest; the monitor has exactly one scan) | `monitor_id`, `frequency`, `links_total`, `broken_links`, `out_of_stock` |
 | `monitor_issue_detected` | **(S)** a check found more problems than the previous one | same + `new_issues`, `is_first_check`, `alert_email_sent` |
 
 ### Monetization
@@ -132,6 +132,29 @@ Webhook events carry a uuid derived from Dodo's `webhook-id`, so a retried webho
 2. **Activation:** `user_signed_up` → `monitor_created` (`is_first_monitor = true`) → `monitor_first_check_completed`
 3. **Revenue:** `upgrade_clicked` → `checkout_opened` → `subscription_activated`
 4. **Retention:** weekly return of identified users (`$pageview` by `person`), start event `user_signed_up`
+
+## PostHog project setup (applied 2026-12-23)
+
+Settings live in PostHog, not in this repo. If you change one, update this section.
+
+- **Dashboard:** [SaaS Health](https://us.posthog.com/project/297092/dashboard/2549433) is the project home. It has
+  KPIs, signups by method, the visitor and activation funnels, retention, upgrade intent, failures, and event volume.
+- **"Filter out internal and test users"** (on by default for new insights) removes:
+  `$host` localhost, `app_env` development or preview, `is_internal = true`, `is_suspected_bot = true`, and the
+  owner's two accounts by person `email`. Events without these properties (older events, server events) are kept.
+- **Revenue analytics:** event `payment_succeeded`, `revenue` in major units (`currencyAwareDecimal: false`),
+  currency from `currency`, subscription from `subscription_id` (45-day drop-off). Refunds are not in it.
+- **Customer analytics:** signup `user_signed_up`, payment `payment_succeeded`, subscription `subscription_activated`.
+- **Replay:** recordings shorter than 3 seconds are not saved.
+- **Alerts** (daily, email to the owner; the free plan allows 5):
+  1. Signup or Google sign-in failed: any `signup_failed` or `auth_callback_failed` in a day.
+  2. Scan failures above 5 per day.
+  3. Payment failed: any `payment_failed` in a day.
+  4. Event volume above 20k per day, which is the pace that would use 60% of the 1M free quota.
+- **Legacy:** dashboards and insights from before this plan are renamed `[Legacy] …`, not deleted.
+- **Backfill:** 21 `user_signed_up`, 4 `monitor_created` and 4 `monitor_first_check_completed` events were sent
+  with their real timestamps from Supabase. They carry `backfilled: true` and `$lib: backfill`; filter on that
+  to exclude them.
 
 ## Renamed in December 2026
 

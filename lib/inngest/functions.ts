@@ -84,16 +84,18 @@ export const checkMonitor = inngest.createFunction(
         // Analytics. A Pro user can run 60 monitors hourly (~43k checks/month), so a
         // per-check event would exhaust PostHog's free 1M/month quota with ~20 users.
         // Only state changes are sent: a monitor's first check, and checks that found
-        // more problems than the previous one. Runs before update-schedule sets lastRun.
+        // more problems than the previous one.
         await step.run("analytics", async () => {
             try {
                 const monitor = await prisma.monitor.findUnique({
                     where: { id: monitorId },
-                    select: { userId: true, lastRun: true },
+                    select: { userId: true },
                 });
                 if (!monitor) return;
 
-                const isFirstCheck = !monitor.lastRun;
+                // Count scans, not lastRun: production has a weekly monitor with 29 scans
+                // and lastRun still null, which would re-fire "first check" every week.
+                const isFirstCheck = (await prisma.scan.count({ where: { monitorId } })) <= 1;
                 const issues = brokenLinks.length + oosLinks.length;
                 const summary = {
                     monitor_id: monitorId,
