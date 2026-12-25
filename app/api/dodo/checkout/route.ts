@@ -1,60 +1,62 @@
 import { NextResponse } from 'next/server';
 import { requireAuth } from '@/lib/auth';
 import { prisma } from '@/lib/db';
-import { absoluteUrl } from '@/lib/dodo';
+import { absoluteUrl, dodo } from '@/lib/dodo';
 
-// Get this URL from Dodo Dashboard → Products → Pro → Create Payment Link
-// Get this URL from Dodo Dashboard → Products → Pro → Create Payment Link
-const PAYMENT_LINK_URL = process.env.DODO_PAYMENT_LINK || process.env.DODO_PAYMENT_LINK_URL || 'https://dodopayments.com/checkout/YOUR_LINK_ID';
+/**
+ * Pro product id. Set DODO_PRODUCT_ID, or it is read from the `/buy/pdt_…` part of the
+ * existing DODO_PAYMENT_LINK so no extra env var is needed.
+ */
+function getProductId(): string | null {
+    const explicit = process.env.DODO_PRODUCT_ID?.trim();
+    if (explicit) return explicit;
+    const link = process.env.DODO_PAYMENT_LINK || process.env.DODO_PAYMENT_LINK_URL || '';
+    return link.match(/\/buy\/(pdt_[A-Za-z0-9]+)/)?.[1] ?? null;
+}
 
 export async function POST() {
     try {
         const user = await requireAuth();
 
-        // Check if user already has an active subscription
-        const existingSubscription = await prisma.userSubscription.findUnique({
-            where: { userId: user.id },
-        });
-
-        if (existingSubscription && existingSubscription.dodoStatus === 'active') {
-            // If active, prevent creating a new checkout session
-            return new NextResponse("User already has an active subscription", { status: 409 });
-        }
-
-        const userId = user.id;
-
         if (!user.email) {
-            return new NextResponse("Email required", { status: 400 });
+            return new NextResponse('Email required', { status: 400 });
         }
 
-        const userSubscription = await prisma.userSubscription.findUnique({
-            where: { userId }
+        const existing = await prisma.userSubscription.findUnique({ where: { userId: user.id } });
+        if (existing?.dodoStatus === 'active') {
+            return new NextResponse('User already has an active subscription', { status: 409 });
+        }
+
+        const productId = getProductId();
+        if (!productId) {
+            console.error('[DODO_CHECKOUT] No product id: set DODO_PRODUCT_ID or DODO_PAYMENT_LINK');
+            return new NextResponse('Checkout is not configured', { status: 500 });
+        }
+
+        // A checkout session (instead of a static payment link) lets us attach the user id as
+        // metadata — the webhook reads it to activate the right account — and returns a precise
+        // API error if the product or account is not ready, instead of a generic "not found" page.
+        const session = await dodo.checkoutSessions.create({
+            product_cart: [{ product_id: productId, quantity: 1 }],
+            customer: { email: user.email },
+            metadata: { userId: user.id },
+            return_url: absoluteUrl('/dashboard?upgraded=1'),
         });
 
-        // If user has active subscription, redirect to settings
-        if (userSubscription?.dodoCustomerId && userSubscription.dodoStatus === 'active') {
-            return NextResponse.json({ url: absoluteUrl('/settings') });
+        if (!session.checkout_url) {
+            console.error('[DODO_CHECKOUT] Session created without a checkout_url', session.session_id);
+            return new NextResponse('Checkout unavailable', { status: 502 });
         }
 
-        // Use Payment Link with minimal parameters to avoid redirect loops
-        const checkoutUrl = new URL(PAYMENT_LINK_URL);
-
-        // Only add parameters that Dodo Payment Links support
-        if (user.email) {
-            checkoutUrl.searchParams.set('prefilled_email', user.email);
-        }
-        checkoutUrl.searchParams.set('client_reference_id', userId);
-
-        console.log('[DODO_CHECKOUT] Redirecting to:', checkoutUrl.toString());
-        return NextResponse.json({ url: checkoutUrl.toString() });
+        return NextResponse.json({ url: session.checkout_url });
 
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (error: any) {
-        console.error("[DODO_CHECKOUT]", error);
-        if (error.message === 'Unauthorized') {
-            return new NextResponse("Unauthorized", { status: 401 });
+        if (error?.message === 'Unauthorized') {
+            return new NextResponse('Unauthorized', { status: 401 });
         }
-        return new NextResponse(`Internal Error: ${error.message}`, { status: 500 });
+        // Dodo API errors carry a status and message; log them for debugging but never echo to the client.
+        console.error('[DODO_CHECKOUT]', error?.status ?? '', error?.message ?? error);
+        return new NextResponse('Checkout unavailable', { status: 502 });
     }
 }
-
